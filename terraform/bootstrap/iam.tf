@@ -282,6 +282,7 @@ data "aws_iam_policy_document" "apply" {
     actions = [
       "cloudfront:CreateFunction", "cloudfront:UpdateFunction", "cloudfront:DeleteFunction",
       "cloudfront:PublishFunction", "cloudfront:TestFunction",
+      "cloudfront:TagResource", "cloudfront:UntagResource",
     ]
     resources = [local.arn.cf_function]
   }
