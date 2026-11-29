@@ -4,6 +4,7 @@
 
 - No stored cloud keys or GitHub secrets. Workflows assume roles through OIDC, with trust pinned to this repository's immutable ID: plan (read-only; pull requests and `main`), apply (only the approved `terraform-production` environment), deploy (only `main`).
 - The apply role can write only resources named or tagged as this app's, and only the app's own state file. Roles it creates must carry a permissions boundary; it cannot edit the CI roles or the boundary.
+- Terraform changes are applied only after the repository owner approves the waiting run (see "Who can approve" in [setup](setup.md): the control is only as strong as the separation between their credentials and everyone else's).
 - `main` needs a pull request and passing checks, with no bypass; release tags cannot be moved. Only GitHub's and a short list of third-party actions may run, pinned to commits. Fork pull requests wait for approval and get no AWS access.
 
 ## Site

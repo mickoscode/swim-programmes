@@ -60,7 +60,11 @@ It prints a random password for `siteadmin` once and creates the demo collection
 
 ## Day to day
 
-Open a pull request; merge it when the checks pass. If Terraform changed, approve the apply. Everything else deploys by itself.
+Open a pull request; merge it when the checks pass. If it changed `terraform/` or `site.config.json`, the **Terraform apply** run waits for `github_admin_user`: read its plan, then choose **Review deployments** to approve or reject. Nothing in AWS changes until then. Everything else deploys by itself.
+
+### Who can approve
+
+GitHub only sees accounts and tokens. Anything holding the approver's token (a script or a coding agent on their computer) can act as them, and a token that administers the repository can also change the approval rule itself. Give such tools a separate token limited to **Contents** and **Pull requests** (plus **Workflows** if they edit workflows), without administration or deployment rights, and no AWS administrator credentials. Check the limits by confirming that token cannot approve a waiting run.
 
 ### Changing bootstrap (settings, CI roles, permissions)
 
