@@ -71,6 +71,9 @@ fieldset { border: 1px solid var(--line); border-radius: .6rem; margin: .75rem 0
 legend { font-weight: 600; }
 .choice { display: flex; gap: .6rem; align-items: flex-start; margin: .6rem 0; }
 .choice input { margin-top: .4rem; }
+.days { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.days label { display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; }
+.days input { width: 1.25rem; height: 1.25rem; }
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0 .75rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }

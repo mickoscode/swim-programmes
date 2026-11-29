@@ -2,10 +2,10 @@
 import { limit, loadManagedClub, requireUser } from './context.js';
 import { fail, json } from './http.js';
 import { randomId } from './lib/passwords.js';
-import { compareSets, nextSwim, reroll } from './lib/schedule.js';
+import { ALL_WEEKDAYS, compareSets, nextSwim, reroll } from './lib/schedule.js';
 import { isAvailableSlug } from './lib/slug.js';
 import { localDateTime } from './lib/time.js';
-import { clubFields, LIMITS, logoImage, programmeFields, SCHEDULE_MODES, setFields } from './lib/validate.js';
+import { clubFields, LIMITS, logoImage, programmeFields, SCHEDULE_MODES, setFields, weekdayList } from './lib/validate.js';
 import { DEMO_ID, NO_SET } from './repo.js';
 
 const SEARCH_RESULTS = 40;
@@ -40,7 +40,7 @@ export function adminRoutes(router, ctx) {
     const count = (id) => programmes.filter((p) => p.setId === id).length;
     return {
       club: clubView(c),
-      group: { id: group.id, name: group.name, activeSetId: group.activeSetId, schedule: { mode: group.schedule.mode } },
+      group: { id: group.id, name: group.name, activeSetId: group.activeSetId, schedule: { mode: group.schedule.mode, weekdays: group.schedule.weekdays ?? ALL_WEEKDAYS } },
       sets: sets.map((s) => ({ ...s, active: s.id === group.activeSetId, count: count(s.id) })).sort(compareSets),
       unfiled: count(NO_SET),
       now: localDateTime(ctx.now(), c.timeZone),
@@ -160,7 +160,8 @@ export function adminRoutes(router, ctx) {
   router.put('/api/admin/clubs/:club/active', club(async (req, c) => {
     const set = await loadSet(c.id, String(req.body?.setId));
     const group = await repo.getGroup(c.id);
-    await repo.putGroup(c.id, { ...group, activeSetId: set.id, schedule: { mode: group.schedule.mode } });
+    // A random pick belongs to the old set.
+    await repo.putGroup(c.id, { ...group, activeSetId: set.id, schedule: { ...group.schedule, override: undefined } });
     return json(200, await overview(c));
   }));
 
@@ -168,7 +169,9 @@ export function adminRoutes(router, ctx) {
     const mode = req.body?.mode;
     if (!SCHEDULE_MODES.includes(mode)) fail(400, 'invalid-request');
     const group = await repo.getGroup(c.id);
-    await repo.putGroup(c.id, { ...group, schedule: { mode } });
+    // The swim days are kept while another mode is in use. Leaving them out keeps them as they are.
+    const weekdays = req.body.weekdays === undefined ? group.schedule.weekdays : weekdayList(req.body.weekdays);
+    await repo.putGroup(c.id, { ...group, schedule: { mode, weekdays } });
     return json(200, await overview(c));
   }));
 
@@ -178,7 +181,7 @@ export function adminRoutes(router, ctx) {
     const programmes = await repo.listProgrammes(c.id, group.activeSetId);
     const override = reroll(programmes, group.schedule, localDateTime(ctx.now(), c.timeZone), `${c.id}|${group.id}`);
     if (!override) fail(409, 'no-other-programme');
-    await repo.putGroup(c.id, { ...group, schedule: { mode: 'random', override } });
+    await repo.putGroup(c.id, { ...group, schedule: { ...group.schedule, override } });
     return json(200, await overview(c));
   }));
 

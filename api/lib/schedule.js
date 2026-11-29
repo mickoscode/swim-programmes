@@ -1,7 +1,7 @@
 // Which programme of a club's active set is the next swim. Pure functions: "now" is the wall clock in the club's time
 // zone ({ date: 'yyyy-mm-dd', time: 'hh:mm' }), so everything is in club time.
 //
-//   day     day-of-month decides (month and year are ignored)
+//   day     day-of-month decides (month and year are ignored), on the club's swim days only (schedule.weekdays)
 //   exact   day, month and year must all match
 //   random  one programme a day, the same for everyone; the admin can change it
 //
@@ -10,8 +10,11 @@
 import { createHash } from 'node:crypto';
 import { addDays } from './time.js';
 
-const DAY_LOOKAHEAD = 62; // covers a 31st after a short month
-const EXACT_LOOKAHEAD = 366 * 8; // covers 29 February with a fixed day and month
+// Far enough for 29 February with a fixed day and month, or a 31st that must fall on one particular weekday.
+const LOOKAHEAD = 366 * 8;
+
+// Days of the week as ISO numbers: 1 Monday … 7 Sunday. A schedule without a list swims every day.
+export const ALL_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
 const rank = (v) => (v === '*' ? Number.MAX_SAFE_INTEGER : v);
 // The order programmes are listed in.
@@ -31,6 +34,7 @@ function onDate(programmes, date, schedule, seed) {
     return pick ? [pick] : [];
   }
   const [y, m, d] = parts(date);
+  if (schedule.mode === 'day' && !(schedule.weekdays ?? ALL_WEEKDAYS).includes(new Date(Date.UTC(y, m - 1, d)).getUTCDay() || 7)) return [];
   return programmes.filter((p) => matches(p.day, d) && (schedule.mode === 'day' || (matches(p.month, m) && matches(p.year, y))));
 }
 
@@ -60,13 +64,12 @@ export function nextSwim(programmes, schedule, now, seed) {
   const today = onDate(programmes, now.date, schedule, seed).sort(byStart);
   const running = today.filter((p) => p.start <= now.time && now.time < p.end).pop();
   const current = running ? { date: now.date, programme: running } : null;
-  const lookahead = schedule.mode === 'exact' ? EXACT_LOOKAHEAD : DAY_LOOKAHEAD;
-  for (let i = 0; i <= lookahead; i++) {
+  for (let i = 0; i <= LOOKAHEAD; i++) {
     const date = i === 0 ? now.date : addDays(now.date, i);
     const list = i === 0 ? today.filter((p) => p.start > now.time) : onDate(programmes, date, schedule, seed).sort(byStart);
     if (list.length) return { state: 'upcoming', next: { date, programme: list[0] }, current };
   }
-  for (let i = 0; i <= lookahead; i++) {
+  for (let i = 0; i <= LOOKAHEAD; i++) {
     const date = addDays(now.date, -i);
     const list = onDate(programmes, date, schedule, seed).filter((p) => i > 0 || p.start <= now.time).sort(byStart);
     if (list.length) return { state: 'past', next: { date, programme: list.at(-1) }, current };

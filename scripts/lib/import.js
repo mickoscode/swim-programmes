@@ -1,7 +1,7 @@
 // Creates a club (if needed) and loads parsed archive sets into it. Used by scripts/import-club.js and its tests.
 import { hashPassword, randomToken } from '../../api/lib/passwords.js';
 import { isAvailableSlug } from '../../api/lib/slug.js';
-import { clubFields, programmeFields, SCHEDULE_MODES, setFields } from '../../api/lib/validate.js';
+import { clubFields, programmeFields, SCHEDULE_MODES, setFields, weekdayList } from '../../api/lib/validate.js';
 
 export function authorFor(authors, year) {
   return authors.find((a) => year >= a.from && year <= a.to)?.author ?? '';
@@ -11,6 +11,7 @@ export function authorFor(authors, year) {
 export function planImport(config, archives) {
   if (!isAvailableSlug(config.club?.slug)) throw new Error('club.slug is not a usable address');
   const club = clubFields(config.club);
+  if (config.weekdays !== undefined) weekdayList(config.weekdays);
   if (!SCHEDULE_MODES.includes(config.schedule ?? 'day')) throw new Error('schedule must be day, exact or random');
   const sets = [...archives].sort((a, b) => a.year - b.year).map((a) => ({
     year: a.year,
@@ -65,7 +66,7 @@ export async function runImport(repo, config, plan, { replace = false, log = () 
   // The active set and schedule are chosen only for a new club: afterwards they belong to the club admin.
   if (isNew && config.activeYear) {
     const group = await repo.getGroup(club.id);
-    await repo.putGroup(club.id, { ...group, activeSetId: ids.get(config.activeYear), schedule: { mode: config.schedule ?? 'day' } });
+    await repo.putGroup(club.id, { ...group, activeSetId: ids.get(config.activeYear), schedule: { mode: config.schedule ?? 'day', weekdays: config.weekdays && weekdayList(config.weekdays) } });
     log(`Active set: ${config.activeYear}.`);
   }
   if (config.about && (replace || !(await repo.getAbout()))) {

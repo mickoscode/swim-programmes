@@ -34,7 +34,7 @@ Gets a copy of the demo set (active, with the demo's schedule) and an empty, ina
 
 The next swim is the first from the active set that starts after now. A swim in progress is also shown, as "On now". "No programme found" appears only when the active set is empty.
 
-- **Day of month**: day must match (or `*`); month and year are ignored. Days above 31 never match.
+- **Day of month**: day must match (or `*`); month and year are ignored. Days above 31 never match. Each day of the week can be switched on or off (all on by default, at least one on); only dates on enabled days have a swim, so the other dates' programmes are skipped that month. The choice is kept while another schedule is in use, and the demo set's choice is copied to new clubs.
 - **Exact date**: day, month and year must match (`*` matches any). If nothing lies ahead, the latest past swim is shown.
 - **Random**: one programme a day, the same for everyone; moves to the next day once that swim has started. The admin's Random button picks another for that date.
 

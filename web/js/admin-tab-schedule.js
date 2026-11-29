@@ -6,10 +6,29 @@ import { formatDate } from './format.js';
 import { message } from './layout.js';
 
 const MODES = [
-  ['day', 'Day of month', 'The 5th of every month swims programme 5. Best with a set of 31. Month and year are ignored.'],
+  ['day', 'Day of month', 'The 5th of every month swims programme 5, if it is a swim day. Best with a set of 31. Month and year are ignored.'],
   ['exact', 'Exact date', 'Day, month and year must all match (* means any). Best for planned calendars and several sessions a day.'],
   ['random', 'Random', 'One programme a day, the same for every swimmer. You can pick another with the Random button.'],
 ];
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; // saved as 1 to 7
+
+// Which days of the week the club swims (day of month schedule). Each tick is saved at once.
+function swimDays(club) {
+  const boxes = WEEKDAYS.map((_, i) => el('input', {
+    type: 'checkbox', value: i + 1, 'data-testid': `weekday-${i + 1}`, ...(club.group.schedule.weekdays.includes(i + 1) ? { checked: true } : {}),
+  }));
+  const group = el('fieldset', { 'data-testid': 'swim-days' }, el('legend', {}, 'Swim days'),
+    el('div', { class: 'days' }, ...boxes.map((box, i) => el('label', {}, box, ` ${WEEKDAYS[i]}`))),
+    el('p', { class: 'facts' }, 'Programmes for dates that fall on other days are skipped.'));
+  group.addEventListener('change', async () => {
+    group.disabled = true; // one save at a time
+    const weekdays = boxes.filter((b) => b.checked).map((b) => Number(b.value));
+    if (await run(putJson(`${club.base}/schedule`, { mode: 'day', weekdays }))) flash('Swim days saved.');
+    await club.redraw(); // after a refusal too, so the ticks show what is saved
+  });
+  return group;
+}
 
 export async function scheduleTab(club) {
   const { group, next } = club;
@@ -31,6 +50,7 @@ export async function scheduleTab(club) {
   return [
     field('Active set', active, 'Swimmers get their next swim from this set.'),
     el('fieldset', {}, el('legend', {}, 'How programmes are scheduled'), ...MODES.map(choice)),
+    group.schedule.mode === 'day' ? swimDays(club) : null,
     message(summary, 'info', 'next-preview'),
     group.schedule.mode === 'random' ? el('div', { class: 'actions' }, button('🎲 Random', {
       id: 'reroll', onClick: async () => { if (await run(postJson(`${club.base}/schedule/reroll`))) { flash('Picked another programme.'); await club.redraw(); } },
