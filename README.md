@@ -43,7 +43,7 @@ DYNAMODB_ENDPOINT=http://localhost:8000 npm run test:store
 | Terraform PR checks | pull request touching Terraform | format, validate, TFLint, Trivy, read-only plan posted on the PR |
 | Terraform apply | merge touching Terraform | plan, **approval**, apply, then a deploy |
 | Deploy site | merge touching the site or API | tests, publish Lambda and S3, invalidate CloudFront, check the live site |
-| CodeQL | pull request, merge, weekly | code scanning |
+| CodeQL | pull request, merge, weekly | code scanning; on public repositories an error, or a security alert of medium severity or higher, blocks the merge |
 
 No keys or secrets are stored in GitHub: workflows assume AWS roles through GitHub's OpenID Connect.
 

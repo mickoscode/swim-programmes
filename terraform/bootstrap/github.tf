@@ -151,6 +151,20 @@ resource "github_repository_ruleset" "main" {
       required_review_thread_resolution = true
     }
 
+    # A pull request that introduces a serious code scanning alert cannot merge, and neither can one that has not
+    # been scanned. (Code scanning, like the workflow that runs it, is free for public repositories only.)
+    dynamic "required_code_scanning" {
+      for_each = local.public_repo ? [1] : []
+
+      content {
+        required_code_scanning_tool {
+          tool                      = "CodeQL"
+          alerts_threshold          = "errors"
+          security_alerts_threshold = "medium_or_higher"
+        }
+      }
+    }
+
     required_status_checks {
       strict_required_status_checks_policy = false
 
