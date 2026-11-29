@@ -18,6 +18,8 @@
 | `/<club>/suggest/` | suggestion form (author required) and the suggestions so far | as above | |
 | `/admin/`, `/admin/club/`, `/admin/site/` | sign in, club management, site administration | admin menu | home, about |
 
+Every page has a **Sign in** / **Sign out** button at the top right of the header. Sign in leads to `/admin/`; signing out on a public page stays on it.
+
 ## Data
 
 - **Programme**: id, group id, set id (or none), start and end time (HH:mm, end after start), day (1–31, `*`, or 32–99 for extras), month (1–12 or `*`), year (yyyy or `*`), title (default "Programme <day>"), details (simple Markdown), author (optional, 100 characters), distance in metres (optional).

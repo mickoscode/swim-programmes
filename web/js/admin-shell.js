@@ -1,13 +1,15 @@
 // What every admin page shares: the top bar, who is signed in, and small form helpers.
-import { getJson, postJson } from './api.js';
-import { $, el } from './dom.js';
+import { adminAccountSlot, rememberSignIn } from './account.js';
+import { getJson } from './api.js';
+import { el } from './dom.js';
 import { explain } from './errors.js';
-import { fill, message, renderFooter } from './layout.js';
+import { fill, message, renderFooter, showHeader } from './layout.js';
 import { renderMarkdown } from './markdown.js';
 import config from './site-config.js';
 
 export async function loadSession() {
   const res = await getJson('/api/auth/me');
+  if (res.ok) rememberSignIn(Boolean(res.body.user));
   return { ok: res.ok, res, user: res.body?.user ?? null, registrationOpen: res.body?.registrationOpen ?? true };
 }
 
@@ -15,19 +17,10 @@ export function renderAdminHeader(user) {
   const here = location.pathname;
   const link = (label, href, id) => el('a', { href, 'data-testid': `nav-${id}`, ...(href === here ? { 'aria-current': 'page' } : {}) }, label);
   const nav = [link('Home', '/', 'home'), link('Help', '/help/', 'help')];
-  if (user) {
-    nav.unshift(link('My clubs', '/admin/', 'admin'), ...(user.role === 'site-admin' ? [link('Site admin', '/admin/site/', 'site')] : []));
-    const out = el('a', { href: '/admin/', 'data-testid': 'logout' }, 'Sign out');
-    out.addEventListener('click', async (event) => {
-      event.preventDefault();
-      await postJson('/api/auth/logout');
-      location.assign('/admin/');
-    });
-    nav.push(out);
-  }
-  $('#header').replaceChildren(el('div', { class: 'bar' },
+  if (user) nav.unshift(link('My clubs', '/admin/', 'admin'), ...(user.role === 'site-admin' ? [link('Site admin', '/admin/site/', 'site')] : []));
+  showHeader(
     el('a', { class: 'brand', href: '/admin/', 'data-testid': 'brand' }, el('img', { src: '/img/mark.png', alt: '', width: 32, height: 32 }), `${config.siteName} admin`),
-    el('nav', { 'aria-label': 'Admin' }, ...nav)));
+    'Admin', nav, adminAccountSlot(user));
   renderFooter();
 }
 

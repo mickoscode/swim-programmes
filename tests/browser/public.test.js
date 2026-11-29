@@ -33,7 +33,8 @@ test('a club page, its menu, and the next swim in club time', async () => {
   const page = await t.open('swimmer');
   await page.goto(t.url('/sea-lions'));
   await page.waitForSelector(tid('club-name'));
-  assert.deepEqual(await page.locator('#header a').allTextContents(), ['Sea Lions', 'Next swim', 'Archive', 'Suggest', 'Clubs', 'Help']);
+  assert.deepEqual(await page.locator('#header nav a').allTextContents(), ['Next swim', 'Archive', 'Suggest', 'Clubs', 'Help']);
+  assert.equal(await page.locator(tid('brand')).textContent(), 'Sea Lions');
   await t.fits(page, 'club');
   await page.click(tid('see-next'));
   await page.waitForSelector(tid('next-heading'));
