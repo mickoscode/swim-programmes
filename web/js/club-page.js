@@ -1,0 +1,24 @@
+// What the four club pages share: the club's address, its header and footer, and loading its data.
+import { getJson } from './api.js';
+import { el } from './dom.js';
+import { explain } from './errors.js';
+import { fill, message, renderFooter, renderHeader } from './layout.js';
+import config from './site-config.js';
+
+export const slug = /^\/([a-z0-9-]+)\//.exec(location.pathname)?.[1] ?? '';
+
+// Loads /api/public/clubs/<slug><rest> and draws the header. -> the answer, or null when the page shows an error.
+export async function loadClubPage(rest, title) {
+  renderFooter();
+  const res = await getJson(`/api/public/clubs/${slug}${rest}`);
+  if (!res.ok) {
+    renderHeader();
+    const missing = res.body?.error === 'no-club';
+    fill(el('h1', {}, missing ? 'Club not found' : 'Sorry'), message(explain(res), 'error'), el('p', {}, el('a', { href: '/' }, 'See all clubs')));
+    return null;
+  }
+  const { club } = res.body;
+  renderHeader({ club });
+  document.title = `${title ? `${title} · ` : ''}${club.name} · ${config.siteName}`;
+  return res.body;
+}

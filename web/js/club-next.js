@@ -1,0 +1,30 @@
+import { loadClubPage } from './club-page.js';
+import { el } from './dom.js';
+import { formatDate } from './format.js';
+import { fill, message } from './layout.js';
+import { programmeCard } from './programme-view.js';
+
+const section = (id, heading, swim) => el('section', { 'data-testid': id },
+  el('h1', { class: 'swim-heading', 'data-testid': `${id}-heading` }, heading),
+  programmeCard(swim.programme, { heading: 'h2', when: false }));
+
+async function show() {
+  const data = await loadClubPage('/next', 'Next swim');
+  if (!data) return;
+  const { state, next, current } = data;
+  if (state === 'empty') {
+    fill(el('h1', {}, 'Next swim'), message('No programme found.', 'info', 'no-programme'));
+    return;
+  }
+  let heading = 'Next swim: date to be decided';
+  if (state === 'upcoming') heading = `Next swim: ${next.programme.start} on ${formatDate(next.date)}`;
+  if (state === 'past') heading = `Last swim: ${next.programme.start} on ${formatDate(next.date, { year: true })}`;
+  fill(
+    current ? section('current', `On now, until ${current.programme.end}`, current) : null,
+    state === 'past' ? message('No upcoming swim is scheduled. This was the latest one.') : null,
+    section('next', heading, next));
+}
+
+await show();
+// A phone left open overnight shows the right day when it is looked at again.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) show(); });

@@ -3,13 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Not found · {{SITE_NAME}}</title>
+  <title>Page not found · {{SITE_NAME}}</title>
+  <link rel="icon" type="image/png" href="/img/mark.png">
   <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/static-page.js"></script>
 </head>
 <body>
-  <main data-testid="not-found">
-    <h1>Page not found</h1>
-    <p><a href="/">Go to the home page</a></p>
+  <header id="header" class="site-header"></header>
+  <main id="content">
+    <div data-testid="not-found">
+      <h1>Page not found</h1>
+      <p><a href="/">See all clubs</a></p>
+    </div>
   </main>
+  <footer id="footer" class="site-footer"></footer>
+  <noscript><p class="notice error">This site needs JavaScript.</p></noscript>
 </body>
 </html>
