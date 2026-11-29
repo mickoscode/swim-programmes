@@ -4,13 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{SITE_NAME}}</title>
+  <link rel="icon" type="image/png" href="/img/mark.png">
   <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/home.js"></script>
 </head>
 <body>
-  <main data-testid="home">
-    <h1>{{SITE_NAME}}</h1>
-    <p>{{TAGLINE}}</p>
-    <p>The site is being built.</p>
+  <header id="header" class="site-header"></header>
+  <main id="content">
+    <div class="hero" data-testid="home">
+      <img class="site-logo" src="/img/logo.png" alt="Swimmers high-fiving in the centre lane of an outdoor 50 metre pool" width="1200" height="800">
+      <h1>{{SITE_NAME}}</h1>
+      <p class="tagline" data-testid="tagline">{{TAGLINE}}</p>
+    </div>
+    <section data-testid="how-it-works">
+      <h2>How it works</h2>
+      <ul>
+        <li><strong>Club admins</strong> create a club and manage its swim programmes. They can also copy programmes and whole sets from other clubs.</li>
+        <li><strong>Swimmers</strong> see the next swim and browse the archive. They can also suggest programmes to the admin.</li>
+      </ul>
+      <p><a class="button" href="/admin/" data-testid="admin-link">Create or manage a club</a></p>
+    </section>
+    <section>
+      <h2>Clubs</h2>
+      <ul class="club-list" id="clubs" data-testid="club-list"><li>Loading…</li></ul>
+    </section>
   </main>
+  <footer id="footer" class="site-footer"></footer>
+  <noscript><p class="notice error">This site needs JavaScript.</p></noscript>
 </body>
 </html>
