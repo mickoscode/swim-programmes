@@ -19,7 +19,7 @@ test('every folder of the site is reserved or cannot be a club address', () => {
 });
 
 test('addresses the API accepts are rewritten to the club pages', () => {
-  for (const slug of ['abc', 'craigie-crew', 'a1-b2', 'x'.repeat(40)]) {
+  for (const slug of ['abc', 'sea-lions-crew', 'a1-b2', 'x'.repeat(40)]) {
     assert.ok(isAvailableSlug(slug));
     assert.equal(sandbox.handler({ request: { uri: `/${slug}/`, querystring: {} } }).uri, '/_club/index.html');
   }

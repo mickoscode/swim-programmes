@@ -1,0 +1,45 @@
+# API
+
+JSON under `/api/`, reached only through CloudFront. Errors are `{ "error": "<code>" }`; the codes are explained in `web/js/errors.js`. Statuses: 400 bad request or unknown thing, 401 not signed in or not allowed, 409 wrong state or a limit, 429 slow down. Never 403 or 404 (CloudFront turns those into the site's 404 page). Every request other than GET must be `content-type: application/json`.
+
+The admin session is the `swim_admin` cookie (HttpOnly, Secure, SameSite=Strict, 12 hours).
+
+## Public (cached about 10 seconds)
+
+| Route | Returns |
+|---|---|
+| `GET /api/public/site` | about text, whether suggestions and registration are open |
+| `GET /api/public/clubs` | clubs, oldest first |
+| `GET /api/public/clubs/:slug` | club |
+| `GET /api/public/clubs/:slug/next` | `state` (`upcoming`, `past`, `unscheduled`, `empty`), `next`, `current` |
+| `GET /api/public/clubs/:slug/archive` | sets, active first |
+| `GET /api/public/clubs/:slug/sets/:set` | a set and its programmes |
+| `GET /api/public/clubs/:slug/suggestions` | suggested programmes, newest first |
+| `POST /api/clubs/:slug/suggest` | `{ author, details, title?, distance? }` (not cached) |
+
+## Accounts
+
+`POST /api/auth/register`, `login`, `logout`, `recover` (`{ username, code, next }`), `recovery-codes`, `password`, `delete`, `notices/dismiss`; `GET /api/auth/me`.
+
+## Club admin
+
+All under `/api/admin/`; `:club` must be yours (the site admin may use any, including `demo`).
+
+| Route | Purpose |
+|---|---|
+| `GET clubs`, `POST clubs` | list mine; create `{ slug, name, timeZone }` |
+| `GET\|PATCH\|DELETE clubs/:club` | overview (club, group, sets, next swim); edit; delete `{ confirm: slug }` |
+| `PUT\|DELETE clubs/:club/logo` | `{ data: base64 }` |
+| `POST clubs/:club/sets` | `{ name, details? }` |
+| `GET\|PATCH\|DELETE clubs/:club/sets/:set` | `:set` may be `-` (no set) for GET; delete takes `{ keepProgrammes }` |
+| `POST clubs/:club/sets/:set/programmes` | new programme |
+| `PUT\|DELETE clubs/:club/sets/:set/programmes/:programme` | PUT replaces it; `setId` moves it |
+| `PUT clubs/:club/active` | `{ setId }` |
+| `PUT clubs/:club/schedule`, `POST clubs/:club/schedule/reroll` | `{ mode: day\|exact\|random }`; pick another |
+| `POST clubs/:club/clone-set` | `{ fromClubId, setId, name? }` |
+| `POST clubs/:club/clone-programme` | `{ fromClubId, fromSetId, programmeId, toSetId }` |
+| `GET directory`, `GET search?q=` | clubs; sets and programmes of every public club |
+
+## Site admin
+
+All under `/api/site/`: `GET users`, `PATCH|DELETE users/:name` (`status`, `maxClubs`; delete takes `{ confirm: name }`), `POST users/:name/reset-password`, `GET clubs`, `PATCH clubs/:club` (`status`: `active` or `hidden`; `owner`), `GET|PUT settings` (`registrationOpen`, `suggestionsOpen`, `about`).

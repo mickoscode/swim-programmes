@@ -8,12 +8,12 @@ vm.runInNewContext(readFileSync(new URL('../../terraform/rewrite.js', import.met
 const run = (uri, querystring = {}) => sandbox.handler({ request: { uri, querystring } });
 
 test('club pages are served from the shared club pages', () => {
-  assert.equal(run('/craigie-crew/').uri, '/_club/index.html');
-  for (const page of ['next', 'archive', 'suggest']) assert.equal(run(`/craigie-crew/${page}/`).uri, `/_club/${page}/index.html`);
+  assert.equal(run('/sea-lions-crew/').uri, '/_club/index.html');
+  for (const page of ['next', 'archive', 'suggest']) assert.equal(run(`/sea-lions-crew/${page}/`).uri, `/_club/${page}/index.html`);
 });
 
 test('missing slashes redirect and keep the query', () => {
-  for (const uri of ['/craigie-crew', '/craigie-crew/next', '/admin', '/help', '/admin/site']) {
+  for (const uri of ['/sea-lions-crew', '/sea-lions-crew/next', '/admin', '/help', '/admin/site']) {
     assert.equal(run(uri).headers.location.value, `${uri}/`);
   }
   assert.equal(run('/admin/club', { id: { value: 'abc' } }).headers.location.value, '/admin/club/?id=abc');
@@ -27,6 +27,6 @@ test('the site’s own folders and files are left alone', () => {
 
 test('names that cannot be clubs are not treated as clubs', () => {
   assert.equal(run('/ab/').uri, '/ab/index.html');
-  assert.equal(run('/Craigie/').uri, '/Craigie/index.html');
-  assert.equal(run('/craigie-crew/other/').uri, '/craigie-crew/other/index.html');
+  assert.equal(run('/SeaLions/').uri, '/SeaLions/index.html');
+  assert.equal(run('/sea-lions-crew/other/').uri, '/sea-lions-crew/other/index.html');
 });
