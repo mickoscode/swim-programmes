@@ -40,7 +40,7 @@ test('archive: active set first; a set opens with its programmes; unfiled ones a
   t.ok(await c.put(`${c.base}/active`, { setId: set.id }));
   t.ok(await c.post(`${c.base}/sets/-/programmes`, programme({ title: 'Hidden draft' })));
   const archive = t.ok(await t.client().get('/api/public/clubs/sea-lions/archive'));
-  assert.deepEqual(archive.sets.map((s) => [s.name, s.active]), [['New one', true], ['Demo set', false], ['Suggestions', false]]);
+  assert.deepEqual(archive.sets.map((s) => [s.name, s.active]), [['New one', true], ['Demo collection', false], ['Suggestions', false]]);
   const opened = t.ok(await t.client().get(`/api/public/clubs/sea-lions/sets/${archive.sets[1].id}`));
   assert.equal(opened.programmes.length, 31);
   assert.equal((await t.client().get('/api/public/clubs/sea-lions/sets/-')).body.error, 'no-set');

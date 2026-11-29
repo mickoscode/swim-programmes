@@ -8,12 +8,12 @@ import { message } from './layout.js';
 
 const NONE = '-';
 const back = (href, label) => el('p', {}, el('a', { href, 'data-testid': 'back' }, `← ${label}`));
-const setName = (club, id) => (id === NONE ? 'Not in a set' : club.sets.find((s) => s.id === id)?.name ?? 'Set');
-export const setOptions = (club) => [...club.sets.map((s) => [s.id, s.active ? `${s.name} (active)` : s.name]), [NONE, 'Not in a set (hidden from swimmers)']];
+const setName = (club, id) => (id === NONE ? 'Not in a collection' : club.sets.find((s) => s.id === id)?.name ?? 'Collection');
+export const setOptions = (club) => [...club.sets.map((s) => [s.id, s.active ? `${s.name} (active)` : s.name]), [NONE, 'Not in a collection (hidden from swimmers)']];
 
 const activate = (club, set) => button('Make active', {
   id: 'activate', kind: 'secondary', onClick: async () => {
-    if (await run(putJson(`${club.base}/active`, { setId: set.id }))) { flash(`"${set.name}" is now the active set.`); await club.redraw(); }
+    if (await run(putJson(`${club.base}/active`, { setId: set.id }))) { flash(`"${set.name}" is now the active collection.`); await club.redraw(); }
   },
 });
 
@@ -31,17 +31,17 @@ export async function setsTab(club) {
       })));
   return [
     el('ul', { class: 'items', 'data-testid': 'admin-sets' }, ...club.sets.map(row),
-      el('li', {}, el('h2', {}, el('a', { href: `#set/${NONE}`, 'data-testid': 'open-unfiled' }, 'Not in a set')),
+      el('li', {}, el('h2', {}, el('a', { href: `#set/${NONE}`, 'data-testid': 'open-unfiled' }, 'Not in a collection')),
         el('p', { class: 'facts' }, `${club.unfiled} drafts, hidden from swimmers`))),
-    el('section', {}, el('h2', {}, 'New set'),
-      form('new-set-form', [field('Name', input('name', { required: true, maxlength: 100 }))], 'Create set',
+    el('section', {}, el('h2', {}, 'New collection'),
+      form('new-set-form', [field('Name', input('name', { required: true, maxlength: 100 }))], 'Create collection',
         (data) => postJson(`${club.base}/sets`, data), (res) => club.go(`#set/${res.set.id}`))),
   ];
 }
 
 export async function setView(club, setId) {
   const res = await getJson(`${club.base}/sets/${encodeURIComponent(setId)}`);
-  if (!res.ok) return [back('#sets', 'All sets'), message(explain(res), 'error')];
+  if (!res.ok) return [back('#sets', 'All collections'), message(explain(res), 'error')];
   const { set, programmes } = res.body;
   const real = set.id !== NONE;
   const url = (p) => `${club.base}/sets/${set.id}/programmes/${p.id}`;
@@ -61,35 +61,35 @@ export async function setView(club, setId) {
         },
       })));
   const remove = async (keepProgrammes) => {
-    const question = keepProgrammes ? `Delete the set "${set.name}" but keep its programmes as drafts?` : `Delete the set "${set.name}" AND its ${programmes.length} programmes?`;
-    if (window.confirm(question) && await run(deleteJson(`${club.base}/sets/${set.id}`, { keepProgrammes }))) { flash('Set deleted.'); club.go('#sets'); }
+    const question = keepProgrammes ? `Delete the collection "${set.name}" but keep its programmes as drafts?` : `Delete the collection "${set.name}" AND its ${programmes.length} programmes?`;
+    if (window.confirm(question) && await run(deleteJson(`${club.base}/sets/${set.id}`, { keepProgrammes }))) { flash('Collection deleted.'); club.go('#sets'); }
   };
   return [
-    back('#sets', 'All sets'),
+    back('#sets', 'All collections'),
     el('h2', { 'data-testid': 'set-heading' }, setName(club, set.id), ' ', set.active ? el('span', { class: 'badge' }, 'active') : null),
-    real ? null : message('Drafts: swimmers never see programmes that are not in a set. Edit one to move it into a set.'),
+    real ? null : message('Drafts: swimmers never see programmes that are not in a collection. Edit one to move it into a collection.'),
     el('div', { class: 'actions' },
       el('a', { class: 'button', href: `#set/${set.id}/new`, 'data-testid': 'new-programme' }, 'Add programme'),
       real && !set.active ? activate(club, set) : null),
     el('ul', { class: 'items', 'data-testid': 'admin-programmes' }, ...programmes.map(row)),
     programmes.length ? null : el('p', {}, 'No programmes yet.'),
-    real ? el('details', { class: 'set', 'data-testid': 'set-settings' }, el('summary', {}, 'Set name, description and delete'), el('div', { class: 'set-body' },
+    real ? el('details', { class: 'set', 'data-testid': 'set-settings' }, el('summary', {}, 'Collection name, description and delete'), el('div', { class: 'set-body' },
       form('set-form', [
         field('Name', input('name', { required: true, maxlength: 100, value: set.name })),
         markdownField('Description (optional)', 'details', set.details, { maxlength: 4000 }),
-      ], 'Save set', (data) => patchJson(`${club.base}/sets/${set.id}`, data), () => { flash('Set saved.'); return club.redraw(); }),
-      set.active ? el('p', {}, 'The active set cannot be deleted.') : el('div', { class: 'actions' },
-        button('Delete set, keep programmes', { id: 'delete-set-keep', kind: 'danger', onClick: () => remove(true) }),
-        button('Delete set and programmes', { id: 'delete-set', kind: 'danger', onClick: () => remove(false) })))) : null,
+      ], 'Save collection', (data) => patchJson(`${club.base}/sets/${set.id}`, data), () => { flash('Collection saved.'); return club.redraw(); }),
+      set.active ? el('p', {}, 'The active collection cannot be deleted.') : el('div', { class: 'actions' },
+        button('Delete collection, keep programmes', { id: 'delete-set-keep', kind: 'danger', onClick: () => remove(true) }),
+        button('Delete collection and programmes', { id: 'delete-set', kind: 'danger', onClick: () => remove(false) })))) : null,
   ];
 }
 
 export async function programmeEditor(club, setId, programmeId) {
   const res = await getJson(`${club.base}/sets/${encodeURIComponent(setId)}`);
-  if (!res.ok) return [back('#sets', 'All sets'), message(explain(res), 'error')];
+  if (!res.ok) return [back('#sets', 'All collections'), message(explain(res), 'error')];
   const { programmes } = res.body;
   const old = programmeId ? programmes.find((p) => p.id === programmeId) : null;
-  if (programmeId && !old) return [back(`#set/${setId}`, 'Back to the set'), message('That programme no longer exists.', 'error')];
+  if (programmeId && !old) return [back(`#set/${setId}`, 'Back to the collection'), message('That programme no longer exists.', 'error')];
   // A new programme starts on the next free day, at the same times as the last one.
   const last = programmes.at(-1);
   const nextDay = Math.min(99, programmes.reduce((max, p) => (p.day === '*' ? max : Math.max(max, p.day)), 0) + 1);
@@ -103,7 +103,7 @@ export async function programmeEditor(club, setId, programmeId) {
     back(`#set/${setId}`, `Back to ${setName(club, setId)}`),
     el('h2', {}, old ? 'Edit programme' : 'New programme'),
     form('programme-form', [
-      field('Set', select('setId', setOptions(club), setId)),
+      field('Collection', select('setId', setOptions(club), setId)),
       el('div', { class: 'row' },
         field('Start time', input('start', { type: 'time', required: true, value: p.start })),
         field('End time', input('end', { type: 'time', required: true, value: p.end }))),

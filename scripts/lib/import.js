@@ -67,7 +67,7 @@ export async function runImport(repo, config, plan, { replace = false, log = () 
   if (isNew && config.activeYear) {
     const group = await repo.getGroup(club.id);
     await repo.putGroup(club.id, { ...group, activeSetId: ids.get(config.activeYear), schedule: { mode: config.schedule ?? 'day', weekdays: config.weekdays && weekdayList(config.weekdays) } });
-    log(`Active set: ${config.activeYear}.`);
+    log(`Active collection: ${config.activeYear}.`);
   }
   if (config.about && (replace || !(await repo.getAbout()))) {
     await repo.putAbout(config.about);

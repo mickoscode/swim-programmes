@@ -14,6 +14,7 @@ A public site where swim clubs build and share swim programmes. Spec: `docs/requ
 
 ## Code
 
+- Wording: people see **collection**; code, routes, test ids and stored data say `set`. Never show "set" for a collection in the site or the documentation.
 - Rules are pure functions in `api/lib/`; data access is `api/repo.js` over the store interface in `api/store/memory.js` (`tests/store/contract.js` is the contract).
 - Every club route goes through `loadManagedClub`; public routes through `loadPublicClub`. `/api/public/*` is cached for everyone: nothing personal. API errors avoid 403/404. `tests/api/security.test.js` must pass for any new route without being weakened.
 - Pages: no inline script, style or handlers; no `innerHTML`; find elements by `data-testid`; fit a 360 px phone (`t.fits` in browser tests).

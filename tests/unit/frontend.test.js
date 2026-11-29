@@ -21,6 +21,18 @@ test('no inline script, style or handlers; nothing from another origin; no place
   }
 });
 
+test('people read "collection", never "set", for a group of programmes', () => {
+  // Page text, and quoted text in scripts (identifiers, addresses and test ids have no spaces around the word).
+  for (const f of files.filter((x) => x.endsWith('.html'))) assert.doesNotMatch(read(f).replace(/<[^>]*>/g, ' '), /\bsets?\b/i, f);
+  for (const f of files.filter((x) => x.endsWith('.js'))) {
+    const js = read(f).replace(/^\s*\/\/.*$/gm, '');
+    for (const [text] of js.matchAll(/'[^'\n]*'|`[^`]*`/g)) {
+      const words = text.slice(1, -1).replace(/\$\{[^}]*\}/g, '');
+      if (/\s/.test(words)) assert.doesNotMatch(words.replace(/[Ss]et (a )?new password/g, ''), /(^|\s)sets?(?=$|[\s.,:!?'"])/i, `${f}: ${text}`);
+    }
+  }
+});
+
 test('scripts never build HTML from text, and import only files that exist', () => {
   for (const f of files.filter((x) => x.endsWith('.js'))) {
     const js = read(f);

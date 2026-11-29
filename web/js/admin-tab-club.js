@@ -33,7 +33,7 @@ export async function clubTab(club) {
       c.logo ? button('Remove logo', { id: 'logo-remove', kind: 'secondary', onClick: async () => { if (await run(deleteJson(`${club.base}/logo`))) { flash('Logo removed.'); await club.redraw(); } } }) : null,
       logoStatus),
     el('details', { class: 'set' }, el('summary', {}, 'Delete this club'), el('div', { class: 'set-body' },
-      el('p', {}, 'This deletes the club, all its sets and programmes, and its logo. It cannot be undone.'),
+      el('p', {}, 'This deletes the club, all its collections and programmes, and its logo. It cannot be undone.'),
       button('Delete club', {
         id: 'delete-club', kind: 'danger', onClick: async () => {
           const typed = window.prompt(`Type the club's address (${c.slug}) to delete it:`);

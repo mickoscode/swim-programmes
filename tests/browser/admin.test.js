@@ -19,6 +19,9 @@ test('register, create a club, and see the starting sets', async () => {
   await createClub(t, coach);
   assert.equal(await coach.locator(tid('admin-set')).count(), 2);
   await t.fits(coach, 'admin-sets');
+  // The four tabs stay on one line on a small phone.
+  const tops = await coach.locator('.tabs a').evaluateAll((tabs) => tabs.map((a) => a.getBoundingClientRect().top));
+  assert.equal(new Set(tops).size, 1);
 });
 
 test('build a set and a programme, then make the set active', async () => {
@@ -38,7 +41,7 @@ test('build a set and a programme, then make the set active', async () => {
   await coach.click(tid('programme-form-submit'));
   await flash(coach, 'Programme saved');
   await coach.click(tid('activate'));
-  await flash(coach, 'active set');
+  await flash(coach, 'active collection');
   await t.fits(coach, 'admin-set');
   // Edit it.
   await coach.click(tid('edit-programme'));
@@ -73,9 +76,9 @@ test('swim days limit the day of month schedule', async () => {
 test('random schedule with the random button', async () => {
   await coach.click(tid('tab-schedule'));
   await coach.waitForSelector(tid('mode-random'));
-  const demo = await coach.locator(`${tid('field-active')} option`, { hasText: 'Demo set' }).getAttribute('value');
+  const demo = await coach.locator(`${tid('field-active')} option`, { hasText: 'Demo collection' }).getAttribute('value');
   await coach.selectOption(tid('field-active'), demo);
-  await flash(coach, 'Active set changed');
+  await flash(coach, 'Active collection changed');
   await coach.click(tid('mode-random'));
   await flash(coach, 'Schedule saved');
   const was = await coach.locator(tid('next-preview')).textContent();

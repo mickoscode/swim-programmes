@@ -93,7 +93,7 @@ export function createRepo(store, now) {
     },
     async ensureDemoClub(owner, timeZone) {
       if (await repo.getClub(DEMO_ID)) return false;
-      await putClub({ id: DEMO_ID, slug: null, owner, name: 'Demo set (copied to every new club)', tagline: '', description: '', timeZone, logo: null, status: 'active', createdAt: now() });
+      await putClub({ id: DEMO_ID, slug: null, owner, name: 'Demo collection (copied to every new club)', tagline: '', description: '', timeZone, logo: null, status: 'active', createdAt: now() });
       await repo.putGroup(DEMO_ID, { id: GROUP_ID, name: 'Main', activeSetId: null, schedule: { ...DEFAULT_SCHEDULE } });
       return true;
     },

@@ -1,6 +1,6 @@
 # swim-programmes
 
-Build and share swim programmes for your club. Club admins create a club, build sets of programmes and choose how each day's swim is picked; swimmers see the next swim, browse the archive and suggest their own. A small, low-cost website on AWS (S3, CloudFront, API Gateway, Lambda, DynamoDB), deployed from this repository with Terraform and GitHub Actions.
+Build and share swim programmes for your club. Club admins create a club, build collections of programmes and choose how each day's swim is picked; swimmers see the next swim, browse the archive and suggest their own. A small, low-cost website on AWS (S3, CloudFront, API Gateway, Lambda, DynamoDB), deployed from this repository with Terraform and GitHub Actions.
 
 **Run your own copy:** follow [docs/setup.md](docs/setup.md). You edit one file, [`site.config.json`](site.config.json), and run two commands.
 
@@ -13,7 +13,7 @@ Build and share swim programmes for your club. Club admins create a club, build 
 | `api/` | The API (Node, one Lambda): `app.js`, `routes-*.js`, `repo.js` (data), `lib/` (pure rules), `store/` (in memory and DynamoDB) |
 | `terraform/` | The app's infrastructure, applied by CI after approval |
 | `terraform/bootstrap/` | State bucket, CI roles and this repository's GitHub settings, applied from an admin computer |
-| `scripts/` | Build, bootstrap, local server, site admin, demo set, archive import, live site check |
+| `scripts/` | Build, bootstrap, local server, site admin, demo collection, archive import, live site check |
 | `tests/` | `unit/`, `api/` (in-memory store, controlled clock), `store/` (DynamoDB Local), `browser/` (Chromium) |
 | `docs/` | [Setup](docs/setup.md), [requirements](docs/requirements.md), [API](docs/api.md), [import](docs/import.md), [security](docs/security.md) |
 

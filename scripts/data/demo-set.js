@@ -15,7 +15,7 @@ const mains = [
 const extras = ['', ' (reverse the order of the main set)', ' (swim the second half faster than the first)', ' (breathe every third stroke)'];
 
 export const DEMO_SET = {
-  name: 'Demo set',
+  name: 'Demo collection',
   details: 'A starter set with one session for each day of the month. **WU** warm up, **CD** cool down. Change anything you like.',
   mode: 'day',
   programmes: Array.from({ length: 31 }, (_, i) => {
