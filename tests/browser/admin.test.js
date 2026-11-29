@@ -106,6 +106,19 @@ test('club details and logo show on the public page', async () => {
   assert.equal(await visitor.locator(`${tid('club-description')} a`).getAttribute('href'), 'https://example.com/pool');
   await visitor.waitForFunction(() => document.querySelector('[data-testid="club-logo"]').naturalWidth === 512);
   await t.fits(visitor, 'club-with-logo');
+  // One row, on a phone and on a wide screen: logo left, name over tagline to its right, the pair centred.
+  for (const width of [360, 1100]) {
+    await visitor.setViewportSize({ width, height: 780 });
+    const [logo, name, tagline, page] = await visitor.evaluate(() => ['club-logo', 'club-name', 'club-tagline']
+      .map((id) => document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect().toJSON())
+      .concat({ width: document.documentElement.clientWidth }));
+    const right = Math.max(name.right, tagline.right);
+    assert.ok(logo.right < name.left && logo.right < tagline.left, `${width}: text is right of the logo`);
+    assert.ok(tagline.top >= name.bottom, `${width}: tagline under the name`);
+    assert.ok(Math.abs((logo.top + logo.bottom) / 2 - (name.top + tagline.bottom) / 2) <= 2, `${width}: level with each other`);
+    assert.ok(Math.abs(logo.left - (page.width - right)) <= 2, `${width}: centred`);
+    if (process.env.SHOTS_DIR) await visitor.screenshot({ path: `${process.env.SHOTS_DIR}/club-head-${width}.png` });
+  }
 });
 
 test('a second club searches for and clones a programme and a set', async () => {
