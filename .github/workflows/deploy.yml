@@ -1,0 +1,120 @@
+name: Deploy site
+
+# Publishes the API and the site on every merge to main that touches either, and after each Terraform apply.
+# Runs from main only: the deploy role (terraform/deploy.tf) trusts nothing else.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "api/**"
+      - "scripts/**"
+      - "site.config.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Deploy
+    if: github.ref == 'refs/heads/main' && vars.APP_NAME != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      APP_NAME: ${{ vars.APP_NAME }}
+      ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build and test
+        run: npm test
+
+      - name: Package the API
+        run: bash scripts/package-backend.sh
+
+      # Before the first Terraform apply the role does not exist yet: say so and stop (the apply starts this
+      # workflow again when it finishes).
+      - name: Configure AWS credentials (deploy role)
+        id: aws
+        continue-on-error: true
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/${{ vars.APP_NAME }}-deploy
+          aws-region: ${{ vars.AWS_REGION }}
+          retry-max-attempts: 3
+
+      # The distribution is found by its comment, so no ID is stored anywhere.
+      - name: Find the site
+        id: site
+        env:
+          ROLE_OK: ${{ steps.aws.outcome }}
+        run: |
+          if [ "$ROLE_OK" != "success" ]; then
+            echo "::warning::The site infrastructure does not exist yet. Approve the Terraform apply; it starts this deploy afterwards."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          row=$(aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='$APP_NAME'].[Id,DomainName] | [0]" --output text)
+          if [ -z "$row" ] || [ "$row" = "None" ]; then
+            echo "::error::No CloudFront distribution with the comment $APP_NAME."
+            exit 1
+          fi
+          read -r id domain <<< "$row"
+          {
+            echo "ready=true"
+            echo "id=$id"
+            echo "url=https://$domain"
+          } >> "$GITHUB_OUTPUT"
+
+      # The API goes first so the site never calls a route that does not exist yet.
+      - name: Deploy the API
+        if: steps.site.outputs.ready == 'true'
+        run: |
+          aws lambda update-function-code --function-name "$APP_NAME-api" --zip-file fileb://build/backend.zip --query 'LastModified' --output text
+          aws lambda wait function-updated --function-name "$APP_NAME-api"
+
+      - name: Sync dist to S3
+        if: steps.site.outputs.ready == 'true'
+        run: aws s3 sync ./dist/ "s3://$APP_NAME-$ACCOUNT_ID" --delete --cache-control "no-cache"
+
+      - name: Invalidate CloudFront cache
+        if: steps.site.outputs.ready == 'true'
+        env:
+          DISTRIBUTION_ID: ${{ steps.site.outputs.id }}
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
+
+      # Read-only checks of the live site.
+      - name: Check the live site
+        if: steps.site.outputs.ready == 'true'
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+        run: node scripts/check-site.js "$SITE_URL"
+
+      - name: Summary
+        if: steps.site.outputs.ready == 'true'
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+        run: echo "Deployed $SITE_URL" >> "$GITHUB_STEP_SUMMARY"

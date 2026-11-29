@@ -1,0 +1,38 @@
+# Accepted Trivy findings. Each entry needs a reason; remove it if the design changes.
+misconfigurations:
+  - id: AWS-0132
+    paths: [site.tf, assets.tf, bootstrap/state.tf]
+    statement: Site content and logos are public and state is protected by IAM; SSE-S3 (AES256) is sufficient and a customer-managed key would only add cost.
+  - id: AWS-0011
+    paths: [site.tf]
+    statement: No WAF by design (cost). The API is throttled and rate limited. CloudFront's flat-rate Free plan can add a WAF at no cost.
+  - id: AWS-0013
+    paths: [site.tf]
+    statement: The default CloudFront certificate cannot set a TLS minimum; a custom domain would enforce TLSv1.2_2021.
+  - id: AWS-0010
+    paths: [site.tf]
+    statement: CloudFront access logging is not needed for a small community site; it would add a bucket and cost.
+  - id: AWS-0089
+    paths: [site.tf, assets.tf, bootstrap/state.tf]
+    statement: S3 access logging is not needed here.
+  - id: AWS-0090
+    paths: [site.tf, assets.tf]
+    statement: The site bucket is rebuilt from git on every deploy, and logos can be uploaded again, so versioning is off on purpose.
+  - id: AWS-0017
+    paths: [api.tf]
+    statement: Lambda logs hold timing and error lines only; a customer-managed key would only add cost.
+  - id: AWS-0025
+    paths: [dynamodb.tf]
+    statement: The table is encrypted with the AWS owned key; a customer-managed key would only add cost.
+  - id: AWS-0057
+    paths: [bootstrap/iam.tf, deploy.tf]
+    statement: CloudFront and some read-only calls cannot be limited by resource name in IAM; writes are limited by name or tag, and app roles are capped by a permissions boundary.
+  - id: AWS-0345
+    paths: [bootstrap/iam.tf]
+    statement: s3:* is limited to buckets named after this app, which the apply role must create and manage.
+  - id: GIT-0001
+    paths: [bootstrap/github.tf]
+    statement: Visibility is a setting in site.config.json; the default public repository gets branch protection and secret scanning free.
+  - id: GIT-0003
+    paths: [bootstrap/github.tf]
+    statement: Vulnerability alerts are enabled by the separate github_repository_vulnerability_alerts resource, which the scanner does not see.

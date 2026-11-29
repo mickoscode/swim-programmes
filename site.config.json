@@ -1,0 +1,18 @@
+{
+  "app_name": "swim-programmes",
+  "aws_region": "ap-southeast-2",
+  "github_owner": "mickoscode",
+  "github_repo": "swim-programmes",
+  "github_admin_user": "mickoscode",
+  "github_repo_visibility": "public",
+  "create_github_oidc_provider": false,
+  "site_name": "Swim Programmes",
+  "tagline": "Build & share swim programmes for your club.",
+  "default_time_zone": "Australia/Perth",
+  "api_throttle_rate_limit": 10,
+  "api_throttle_burst_limit": 40,
+  "lambda_reserved_concurrency": 20,
+  "dynamodb_read_capacity": 15,
+  "dynamodb_write_capacity": 15,
+  "log_retention_days": 14
+}
