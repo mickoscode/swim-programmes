@@ -22,4 +22,10 @@ check(/default-src 'none'/.test(home.headers.get('content-security-policy') ?? '
 check((home.headers.get('strict-transport-security') ?? '').includes('max-age'), 'HSTS is set');
 check(home.headers.get('x-frame-options') === 'DENY', 'framing is refused');
 check((await get('/no-such-file.txt')).status === 404, 'a missing file shows the 404 page');
+const clubs = await get('/api/public/clubs');
+check(clubs.status === 200 && Array.isArray((await clubs.json?.())?.clubs), 'the public API lists clubs');
+const admin = await get('/api/admin/clubs');
+check(admin.status === 401, 'admin routes refuse anonymous callers');
+check((admin.headers.get('cache-control') ?? '').includes('no-store'), 'admin answers are never cached');
+check((await get('/api/site/users')).status === 401, 'site admin routes refuse anonymous callers');
 if (failures) process.exit(1);
