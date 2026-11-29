@@ -37,7 +37,11 @@ export function createRepo(store, now) {
   const repo = {
     // ---- accounts, sessions, rate limits
     getUser: (name) => store.get(`U#${name}`, 'U'),
-    createUser: (u) => putUser(u, { ifAbsent: true }),
+    // Every new account gets an id of its own: a name can be used again after deletion, a session must not carry over.
+    createUser(u) {
+      u.uid ??= randomId(16);
+      return putUser(u, { ifAbsent: true });
+    },
     putUser: (u) => putUser(u),
     // Saves only if nobody else changed the password meanwhile.
     updateUserIf: (u, sessionGen) => putUser(u, { ifMatch: { field: 'sessionGen', value: sessionGen } }),
