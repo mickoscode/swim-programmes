@@ -13,7 +13,7 @@ export function showHeader(brand, label, links, account) {
 export function renderHeader({ club } = {}) {
   const here = location.pathname;
   const items = club
-    ? [['Next swim', `/${club.slug}/next/`, 'next'], ['Archive', `/${club.slug}/archive/`, 'archive'], ['Suggest', `/${club.slug}/suggest/`, 'suggest'], ['Clubs', '/', 'clubs'], ['Help', '/help/', 'help']]
+    ? [['Next', `/${club.slug}/next/`, 'next'], ['Archive', `/${club.slug}/archive/`, 'archive'], ['Suggest', `/${club.slug}/suggest/`, 'suggest'], ['Clubs', '/', 'clubs'], ['Help', '/help/', 'help']]
     : [['Home', '/', 'home'], ['Help', '/help/', 'help']];
   const brand = club
     ? el('a', { class: 'brand', href: `/${club.slug}/`, 'data-testid': 'brand' }, club.name)
