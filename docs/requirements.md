@@ -15,7 +15,7 @@ A **collection** (of programmes) is called a `set` in the code, API addresses an
 | `/` | logo, tagline, how it works, clubs (oldest first) | home, help | home, about |
 | `/help/`, `/about/` | guides; about text (editable by the site admin) | home, help | home, about |
 | `/<club>/` | one row with the logo on the left and the name over the tagline beside it; then the description | club name, next swim, archive, suggest, clubs, help | home, about |
-| `/<club>/next/` | the next swim (and the one on now), each with its reviews | as above | |
+| `/<club>/next/` | the next swim (and the one on now), each with its reviews; the heading is one line, "Next swim:" on the left and the underlined time and date on the right | as above | |
 | `/<club>/archive/` | active collection first, then others (sort by created, modified or name); collections open and close | as above | |
 | `/<club>/suggest/` | suggestion form (author required) and the suggestions so far | as above | |
 | `/admin/`, `/admin/club/`, `/admin/site/` | sign in, club management, site administration | admin menu | home, about |

@@ -43,6 +43,27 @@ test('a club page, its menu, and the next swim in club time', async () => {
   assert.equal(await page.locator(tid('programme-author')).count(), 0);
   assert.ok(!(await page.content()).includes('Australia/Perth'));
   await t.fits(page, 'next');
+  // The label on the left and the underlined time and date on the right, on one line in the same style, even for the
+  // widest dates on a small phone.
+  for (const [width, when, long] of [[320, '05:30 on Wed 30th Nov', false], [360, '05:30 on Wed 30th Nov', false], [360, '05:30 on Wed 30th Sep 2026', true], [1100, '05:30 on Wed 30th Nov', false]]) {
+    await page.setViewportSize({ width, height: 780 });
+    const seen = await page.locator(tid('next-heading')).evaluate((h, [text, isLong]) => {
+      h.classList.toggle('long', isLong);
+      const [label, date] = h.querySelectorAll('span');
+      date.textContent = text;
+      const box = (e) => e.getBoundingClientRect();
+      const style = (e) => { const s = getComputedStyle(e); return [s.fontSize, s.fontWeight, s.color, s.fontFamily].join(); };
+      return {
+        oneLine: Math.abs(box(label).top - box(date).top) < 1 && box(h).height < parseFloat(getComputedStyle(h).fontSize) * 2,
+        apart: box(date).left > box(label).right, left: box(label).left - box(h).left, right: box(h).right - box(date).right,
+        overflow: h.scrollWidth - h.clientWidth, same: style(label) === style(date),
+        underlined: [label, date].map((e) => getComputedStyle(e).textDecorationLine),
+      };
+    }, [when, long]);
+    assert.deepEqual(seen, { oneLine: true, apart: true, left: 0, right: 0, overflow: 0, same: true, underlined: ['none', 'underline'] }, `${width} ${when}`);
+    await t.fits(page, `next-heading-${width}-${long ? 'long' : 'short'}`);
+  }
+  await page.setViewportSize({ width: 360, height: 780 });
   // During the swim it shows as on now, with the following one underneath.
   t.clock.ms += 2.5 * 3600_000;
   await page.reload();

@@ -61,6 +61,10 @@ button:disabled { opacity: .5; cursor: default; }
 .markdown p, .markdown ul { margin: .5rem 0; }
 .markdown ul { padding-left: 1.3rem; }
 .swim-heading { border-bottom: 3px solid var(--ink); padding-bottom: .3rem; }
+/* "Next swim:" left, the time and date right, always on one line: the text shrinks to fit a narrow phone. */
+.swim-heading.split { display: flex; justify-content: space-between; align-items: baseline; gap: .5em; white-space: nowrap; font-size: clamp(.75rem, calc((100vw - 2rem) / 21), 1.6rem); }
+.swim-heading.split.long { font-size: clamp(.7rem, calc((100vw - 2rem) / 24.5), 1.6rem); }
+.swim-heading .when { text-decoration: underline; text-underline-offset: .15em; }
 .programme [data-testid="programme-details"] { font-size: 1.1rem; }
 
 .notice { background: var(--soft); border-left: 4px solid var(--ink); padding: .6rem .8rem; }
