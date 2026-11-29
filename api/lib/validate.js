@@ -1,5 +1,6 @@
 // What may be stored. Every function returns a clean copy or fails with an error code.
 import { fail } from '../http.js';
+import { ALL_WEEKDAYS } from './schedule.js';
 import { isTime, isTimeZone } from './time.js';
 
 export const LIMITS = {
@@ -58,6 +59,13 @@ export function clubFields(input) {
     description: text(input.description, LIMITS.description, { multiline: true, code: 'invalid-description' }),
     timeZone: input.timeZone,
   };
+}
+
+// The swim days of the day-of-month schedule: at least one, in order, without repeats.
+export function weekdayList(value) {
+  if (!Array.isArray(value) || value.length > 20 || !value.every((d) => ALL_WEEKDAYS.includes(d))) fail(400, 'invalid-weekdays');
+  const days = ALL_WEEKDAYS.filter((d) => value.includes(d));
+  return days.length ? days : fail(400, 'invalid-weekdays');
 }
 
 const IMAGE_TYPES = [

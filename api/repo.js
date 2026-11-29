@@ -79,7 +79,8 @@ export function createRepo(store, now) {
       if (demoSet) {
         const set = await repo.copySet(DEMO_ID, demoSet, id, demoSet.name);
         group.activeSetId = set.id;
-        group.schedule = { mode: demo.schedule.mode };
+        const { mode, weekdays } = demo.schedule;
+        group.schedule = { mode, weekdays };
       }
       await repo.putGroup(id, group);
       await repo.createSet(id, { name: 'Suggestions', details: 'Programmes suggested by swimmers.', kind: 'suggestions' });

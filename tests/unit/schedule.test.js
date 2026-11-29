@@ -78,3 +78,22 @@ test('reroll chooses another programme for the next swim date, and it sticks for
   assert.equal(reroll(month, schedule, at('2027-01-13', '09:00'), 's').date, '2027-01-14');
   assert.equal(reroll([month[0]], schedule, now, 's'), null);
 });
+
+test('day of month: only on swim days', () => {
+  const days = { mode: 'day', weekdays: [2, 4, 6] }; // Tuesday, Thursday, Saturday
+  const swim = (now) => summary(nextSwim(month, days, now, 's'));
+  assert.deepEqual(swim(at('2026-11-29', '12:00')), ['upcoming', '2026-12-01', 'd01']); // from a Sunday
+  assert.deepEqual(swim(at('2026-12-01')), ['upcoming', '2026-12-01', 'd01']);
+  assert.deepEqual(swim(at('2026-12-01', '05:30')), ['upcoming', '2026-12-03', 'd03']);
+  assert.deepEqual(swim(at('2026-12-05', '09:00')), ['upcoming', '2026-12-08', 'd08']);
+  assert.equal(nextSwim(month, days, at('2026-11-30', '06:00'), 's').current, null); // a Monday
+  assert.deepEqual(summary(nextSwim(month, { mode: 'day', weekdays: [7] }, at('2026-12-01'), 's')), ['upcoming', '2026-12-06', 'd06']);
+});
+
+test('day of month: a lone programme waits for its date to fall on a swim day', () => {
+  assert.deepEqual(summary(nextSwim([p('a', 31)], { mode: 'day', weekdays: [1] }, at('2027-01-01'), 's')), ['upcoming', '2027-05-31', 'a']);
+});
+
+test('swim days do not affect the other schedules', () => {
+  for (const mode of ['exact', 'random']) assert.equal(nextSwim(month, { mode, weekdays: [2] }, at('2027-01-13'), 's').next.date, '2027-01-13');
+});

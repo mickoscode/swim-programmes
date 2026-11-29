@@ -55,6 +55,21 @@ test('build a set and a programme, then make the set active', async () => {
   assert.equal(await swimmer.locator(tid('programme-author')).textContent(), 'by Sam');
 });
 
+test('swim days limit the day of month schedule', async () => {
+  await coach.click(tid('tab-schedule'));
+  await coach.waitForSelector(tid('swim-days'));
+  // Wednesday 13 January is the clock's day: without Wednesdays the next swim is later.
+  const was = await coach.locator(tid('next-preview')).textContent();
+  await coach.click(tid('weekday-3'));
+  await flash(coach, 'Swim days saved');
+  await coach.waitForSelector(`${tid('swim-days')}:not([disabled])`);
+  assert.equal(await coach.isChecked(tid('weekday-3')), false);
+  assert.notEqual(await coach.locator(tid('next-preview')).textContent(), was);
+  await t.fits(coach, 'admin-swim-days');
+  await coach.click(tid('weekday-3'));
+  await coach.locator(`${tid('weekday-3')}:checked`).waitFor();
+});
+
 test('random schedule with the random button', async () => {
   await coach.click(tid('tab-schedule'));
   await coach.waitForSelector(tid('mode-random'));

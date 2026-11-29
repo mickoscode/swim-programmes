@@ -113,3 +113,28 @@ test('logo: only real images, replaced cleanly, removed with the club', async ()
   assert.equal(t.assets.files.size, 0);
   assert.equal((await t.client().get('/api/public/clubs/sea-lions')).body.error, 'no-club');
 });
+
+test('swim days: saved, validated, kept across changes and shown to swimmers', async () => {
+  const t = await setup(); // Wednesday 13 January
+  const c = await t.clubAdmin();
+  const view = t.ok(await c.get(c.base));
+  assert.deepEqual(view.group.schedule.weekdays, [1, 2, 3, 4, 5, 6, 7]);
+  const saved = t.ok(await c.put(`${c.base}/schedule`, { mode: 'day', weekdays: [6, 2, 4, 2] }));
+  assert.deepEqual([saved.group.schedule.weekdays, saved.next.date], [[2, 4, 6], '2027-01-14']);
+  const next = t.ok(await t.client().get('/api/public/clubs/sea-lions/next'));
+  assert.deepEqual([next.next.date, next.next.programme.day], ['2027-01-14', 14]);
+  for (const weekdays of [[], [0], [8], ['2'], 'tue', null]) {
+    assert.equal((await c.put(`${c.base}/schedule`, { mode: 'day', weekdays })).body.error, 'invalid-weekdays', JSON.stringify(weekdays));
+  }
+  t.ok(await c.put(`${c.base}/schedule`, { mode: 'random' }));
+  t.ok(await c.post(`${c.base}/schedule/reroll`));
+  t.ok(await c.put(`${c.base}/active`, { setId: view.sets[0].id }));
+  assert.deepEqual(t.ok(await c.put(`${c.base}/schedule`, { mode: 'day' })).group.schedule.weekdays, [2, 4, 6]);
+});
+
+test('a new club starts with the demo swim days', async () => {
+  const t = await setup();
+  t.ok(await (await t.siteAdmin()).put('/api/admin/clubs/demo/schedule', { mode: 'day', weekdays: [1, 3, 5] }));
+  const c = await t.clubAdmin();
+  assert.deepEqual(t.ok(await c.get(c.base)).group.schedule.weekdays, [1, 3, 5]);
+});

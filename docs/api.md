@@ -35,7 +35,7 @@ All under `/api/admin/`; `:club` must be yours (the site admin may use any, incl
 | `POST clubs/:club/sets/:set/programmes` | new programme |
 | `PUT\|DELETE clubs/:club/sets/:set/programmes/:programme` | PUT replaces it; `setId` moves it |
 | `PUT clubs/:club/active` | `{ setId }` |
-| `PUT clubs/:club/schedule`, `POST clubs/:club/schedule/reroll` | `{ mode: day\|exact\|random }`; pick another |
+| `PUT clubs/:club/schedule`, `POST clubs/:club/schedule/reroll` | `{ mode: day\|exact\|random, weekdays? }` (`weekdays`: swim days for `day`, 1 Monday to 7 Sunday; omitted keeps them); pick another |
 | `POST clubs/:club/clone-set` | `{ fromClubId, setId, name? }` |
 | `POST clubs/:club/clone-programme` | `{ fromClubId, fromSetId, programmeId, toSetId }` |
 | `GET directory`, `GET search?q=` | clubs; sets and programmes of every public club |

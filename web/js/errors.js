@@ -37,6 +37,7 @@ const ERRORS = {
   'no-set': 'That set no longer exists.',
   'no-programme': 'That programme no longer exists.',
   'no-user': 'That account no longer exists.',
+  'invalid-weekdays': 'Choose at least one swim day.',
   'not-random': 'This is only for the random schedule with an active set.',
   'no-other-programme': 'There is no other programme to choose from.',
   'invalid-search': 'Type at least two letters.',

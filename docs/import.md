@@ -33,11 +33,12 @@ The set is named `<year> <first line without its year>`. A programme starts with
   "end": "07:00",
   "authors": [{ "from": 2020, "to": 2031, "author": "Coach" }],
   "activeYear": 2031,
-  "schedule": "day"
+  "schedule": "day",
+  "weekdays": [1, 3, 5]
 }
 ```
 
-`descriptionFile` and `aboutFile` are optional. `about.md` sets the site's About page if it is still the standard one.
+`descriptionFile`, `aboutFile` and `weekdays` (swim days for the day schedule, 1 Monday to 7 Sunday; every day if left out) are optional. `about.md` sets the site's About page if it is still the standard one.
 
 ## Run
 
