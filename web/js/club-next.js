@@ -1,12 +1,14 @@
-import { loadClubPage } from './club-page.js';
+import { loadClubPage, slug } from './club-page.js';
 import { el } from './dom.js';
 import { formatDate } from './format.js';
 import { fill, message } from './layout.js';
 import { programmeCard } from './programme-view.js';
+import { reviewBlock } from './reviews.js';
 
 const section = (id, heading, swim) => el('section', { 'data-testid': id },
   el('h1', { class: 'swim-heading', 'data-testid': `${id}-heading` }, heading),
-  programmeCard(swim.programme, { heading: 'h2', when: false }));
+  programmeCard(swim.programme, { heading: 'h2', when: false }),
+  reviewBlock(slug, swim));
 
 async function show() {
   const data = await loadClubPage('/next', 'Next swim');
@@ -26,5 +28,6 @@ async function show() {
 }
 
 await show();
-// A phone left open overnight shows the right day when it is looked at again.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) show(); });
+// A phone left open overnight shows the right day when it is looked at again (unless a review is being written).
+const writing = () => [...document.querySelectorAll('.reviews form :is(input:not([name="website"]), textarea)')].some((f) => f.value);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !writing()) show(); });

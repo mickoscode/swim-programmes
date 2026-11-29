@@ -9,6 +9,8 @@
 //                   sk G#<group>          a swim group: its one active set and its schedule
 //                   sk S#<set>            a set
 //                   sk P#<set>#<prog>     a programme ("-" as the set: it belongs to none and swimmers never see it)
+//                   sk R#<prog>#up|down   swimmers' thumbs for a programme (a count)
+//                   sk R#<prog>#c#<time>… a swimmer's written review
 //
 // A set is active when its group points at it, so a group can never have two active sets. Clubs have one group today;
 // programmes and sets carry a group id so that more can be added later. The club with id "demo" is the template every
@@ -117,7 +119,7 @@ export function createRepo(store, now) {
       if (set) await repo.putSet(clubId, { ...set, modifiedAt: now() });
     },
     async deleteSet(clubId, setId) {
-      for (const p of await repo.listProgrammes(clubId, setId)) await store.delete(clubKey(clubId), programmeKey(setId, p.id));
+      for (const p of await repo.listProgrammes(clubId, setId)) await repo.deleteProgramme(clubId, p);
       await store.delete(clubKey(clubId), `S#${setId}`);
     },
     async suggestionsSet(clubId) {
@@ -158,7 +160,27 @@ export function createRepo(store, now) {
       if (setId !== old.setId) await store.delete(clubKey(clubId), programmeKey(old.setId, old.id));
       return programme;
     },
-    deleteProgramme: (clubId, p) => store.delete(clubKey(clubId), programmeKey(p.setId, p.id)),
+    async deleteProgramme(clubId, p) {
+      for (const row of await store.query(clubKey(clubId), `R#${p.id}#`)) await store.delete(clubKey(clubId), row.sk);
+      await store.delete(clubKey(clubId), programmeKey(p.setId, p.id));
+    },
+
+    // ---- swimmers' reviews of a programme. They follow the programme when it moves, and go when it is deleted.
+    // -> { up, down, comments: newest first }
+    async getReviews(clubId, programmeId, opts) {
+      const rows = await store.query(clubKey(clubId), `R#${programmeId}#`, opts);
+      const count = (vote) => rows.find((r) => r.sk === `R#${programmeId}#${vote}`)?.data.count ?? 0;
+      const comments = rows.filter((r) => r.sk.startsWith(`R#${programmeId}#c#`)).map((r) => r.data).reverse();
+      return { up: count('up'), down: count('down'), comments };
+    },
+    addVote: (clubId, programmeId, vote) => store.increment(clubKey(clubId), `R#${programmeId}#${vote}`),
+    // Only the newest are kept, so one programme can never grow without end.
+    async addComment(clubId, programmeId, review) {
+      const prefix = `R#${programmeId}#c#`;
+      await store.put(clubKey(clubId), `${prefix}${pad(now())}#${randomId(6)}`, { ...review, at: now() });
+      const rows = await store.query(clubKey(clubId), prefix);
+      for (const row of rows.slice(0, Math.max(0, rows.length - LIMITS.commentsKept))) await store.delete(clubKey(clubId), row.sk);
+    },
   };
   return repo;
 }

@@ -95,6 +95,16 @@ legend { font-weight: 600; }
 .days { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .days label { display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; }
 .days input { width: 1.25rem; height: 1.25rem; }
+.reviews { margin: .75rem 0 1.5rem; }
+.votes { display: flex; gap: .75rem; justify-content: center; }
+button.vote { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; background: var(--paper); color: var(--ink); min-width: 5.5rem; min-height: 3rem; }
+.thumb { width: 1.6rem; height: 1.6rem; fill: currentColor; }
+.thumb.down { transform: rotate(180deg); }
+button.vote[aria-pressed="true"] { background: var(--ink); color: var(--paper); opacity: 1; }
+.comments { list-style: none; padding: 0; }
+.comments li { border-left: 4px solid var(--ink); background: var(--soft); border-radius: 0 .4rem .4rem 0; padding: .5rem .75rem; margin: .5rem 0; }
+.comments p { margin: 0; white-space: pre-line; }
+.comments small { color: var(--muted); }
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0 .75rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }

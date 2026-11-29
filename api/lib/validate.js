@@ -1,5 +1,6 @@
 // What may be stored. Every function returns a clean copy or fails with an error code.
 import { fail } from '../http.js';
+import { isRude } from './rude.js';
 import { ALL_WEEKDAYS } from './schedule.js';
 import { isTime, isTimeZone } from './time.js';
 
@@ -7,6 +8,7 @@ export const LIMITS = {
   clubName: 80, tagline: 150, description: 5000,
   setName: 100, setDetails: 4000, setsPerClub: 100, programmesPerSet: 100, programmesPerClub: 3000,
   title: 120, details: 4000, author: 100, distance: 100_000, suggestions: 100,
+  reviewName: 40, comment: 500, commentsKept: 50,
 };
 export const SCHEDULE_MODES = ['day', 'exact', 'random'];
 
@@ -66,6 +68,15 @@ export function weekdayList(value) {
   if (!Array.isArray(value) || value.length > 20 || !value.every((d) => ALL_WEEKDAYS.includes(d))) fail(400, 'invalid-weekdays');
   const days = ALL_WEEKDAYS.filter((d) => value.includes(d));
   return days.length ? days : fail(400, 'invalid-weekdays');
+}
+
+// A swimmer's written review. No links (spam), nothing rude.
+export function reviewFields(input) {
+  const name = text(input?.name, LIMITS.reviewName, { required: true, code: 'invalid-review-name' });
+  const comment = text(input?.comment, LIMITS.comment, { required: true, multiline: true, code: 'invalid-comment' }).replace(/\n{3,}/g, '\n\n');
+  if ([name, comment].some((t) => /https?:\/\/|www\./i.test(t))) fail(400, 'no-links');
+  if (isRude(name) || isRude(comment)) fail(400, 'rude-words');
+  return { name, comment };
 }
 
 const IMAGE_TYPES = [
