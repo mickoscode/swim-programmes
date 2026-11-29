@@ -17,7 +17,7 @@ export function renderAdminHeader(user) {
   const here = location.pathname;
   const link = (label, href, id) => el('a', { href, 'data-testid': `nav-${id}`, ...(href === here ? { 'aria-current': 'page' } : {}) }, label);
   const nav = [link('Home', '/', 'home'), link('Help', '/help/', 'help')];
-  if (user) nav.unshift(link('My clubs', '/admin/', 'admin'), ...(user.role === 'site-admin' ? [link('Site admin', '/admin/site/', 'site')] : []));
+  if (user) nav.unshift(link('My club', '/admin/', 'admin'), ...(user.role === 'site-admin' ? [link('Site admin', '/admin/site/', 'site')] : []));
   showHeader(
     el('a', { class: 'brand', href: '/admin/', 'data-testid': 'brand' }, el('img', { src: '/img/mark.png', alt: '', width: 32, height: 32 }), `${config.siteName} admin`),
     'Admin', nav, adminAccountSlot(user));
