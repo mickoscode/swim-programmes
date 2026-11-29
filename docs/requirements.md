@@ -41,7 +41,7 @@ Just for fun, on the next swim page only, with no account. Under each programme 
 - Reviews belong to the programme: they show whenever it comes up again, stay when it moves to another collection, and are removed when it is deleted. A clone starts with none.
 - A browser can vote once on a programme each time it comes up.
 - Rude words and links are refused (a basic filter, not a guarantee). The newest 50 written reviews of a programme are kept.
-- There is no moderation screen: a review goes only when its programme (or club) is deleted.
+- The club's admin (and the site admin), when signed in, sees a Delete button under each written review on the next swim page. Reviews also go when their programme (or club) is deleted; thumbs cannot be removed one by one.
 
 ## Schedules
 

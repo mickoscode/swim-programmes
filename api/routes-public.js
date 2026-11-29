@@ -18,9 +18,10 @@ export const publicProgramme = (p) => ({
 export const publicClub = (c) => ({ slug: c.slug, name: c.name, tagline: c.tagline, description: c.description, logo: c.logo });
 
 // Dates are the club's; the time zone itself is not sent.
-const publicReviews = (club, r) => ({
+// Comment ids are for the club's admin only (routes-admin.js).
+export const publicReviews = (club, r, { ids = false } = {}) => ({
   up: r.up, down: r.down,
-  comments: r.comments.map((c) => ({ name: c.name, comment: c.comment, date: localDateTime(c.at, club.timeZone).date })),
+  comments: r.comments.map((c) => ({ ...(ids ? { id: c.id } : {}), name: c.name, comment: c.comment, date: localDateTime(c.at, club.timeZone).date })),
 });
 
 export function publicRoutes(router, ctx) {

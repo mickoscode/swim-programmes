@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createClub, launch, tid } from './helpers.js';
+import { createClub, launch, PASSWORD, tid } from './helpers.js';
 
 let t;
 before(async () => {
@@ -57,4 +57,34 @@ test('a half written review is not lost when the page is looked at again', async
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.waitForLoadState('networkidle');
   assert.equal(await page.inputValue(tid('review-comment')), 'still typing');
+});
+
+test('the signed in club admin can delete a review there; others see no button', async () => {
+  const visitor = await t.open('visitor');
+  await visitor.goto(t.url('/sea-lions/next/'));
+  await visitor.waitForSelector(tid('comment'));
+  const outsider = await t.open('outsider');
+  await createClub(t, outsider, { user: 'other', name: 'Dolphins', slug: 'dolphins' });
+  await outsider.goto(t.url('/sea-lions/next/'));
+  await outsider.waitForSelector(tid('comment'));
+  await outsider.waitForLoadState('networkidle');
+  for (const page of [visitor, outsider]) assert.equal(await page.locator(tid('comment-delete')).count(), 0);
+
+  const admin = await t.open('club-admin');
+  admin.on('dialog', (d) => d.accept());
+  await admin.goto(t.url('/admin/'));
+  await admin.fill(tid('field-username'), 'coach');
+  await admin.fill(tid('field-password'), PASSWORD);
+  await admin.click(tid('signin-form-submit'));
+  await admin.waitForSelector(tid('my-clubs'));
+  await admin.goto(t.url('/sea-lions/next/'));
+  await admin.waitForSelector(tid('comment-delete'));
+  await t.fits(admin, 'reviews-admin');
+  await admin.click(tid('comment-delete'));
+  await admin.locator(tid('comment')).waitFor({ state: 'detached' });
+  t.clock.ms += 11_000;
+  await visitor.reload();
+  await visitor.waitForSelector(tid('reviews'));
+  assert.equal(await visitor.locator(tid('comment')).count(), 0);
+  t.clean();
 });

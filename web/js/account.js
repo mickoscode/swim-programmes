@@ -12,7 +12,7 @@ export function rememberSignIn(signedIn) {
     if (signedIn) localStorage.setItem(NOTE, '1'); else localStorage.removeItem(NOTE);
   } catch { /* private mode: public pages offer Sign in, which leads to the admin pages either way */ }
 }
-const noted = () => {
+export const noted = () => {
   try { return localStorage.getItem(NOTE) === '1'; } catch { return false; }
 };
 

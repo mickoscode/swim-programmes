@@ -1,5 +1,6 @@
 // Under a programme on the next swim page: thumbs up and down, "Tell us how you really feel", and what others said.
-import { postJson } from './api.js';
+import { noted } from './account.js';
+import { deleteJson, getJson, postJson } from './api.js';
 import { el } from './dom.js';
 import { explain } from './errors.js';
 import { formatDate } from './format.js';
@@ -33,10 +34,25 @@ function rememberVote({ date, programme }, vote) {
   try { localStorage.setItem(voteKey(programme.id), `${date}|${vote}`); } catch { /* private mode */ }
 }
 
+// Someone signed in may be this club's admin (or the site admin): then the API lists the comments with ids, and they
+// get a delete button. -> the admin address of a programme's reviews and the list, or null. Visitors who never signed
+// in ask nothing.
+let directory = null;
+async function managed(slug, programmeId) {
+  if (!noted()) return null;
+  directory ??= getJson('/api/admin/directory');
+  const club = (await directory).body?.clubs?.find((c) => c.slug === slug);
+  if (!club) return null;
+  const url = `/api/admin/clubs/${club.id}/reviews/${programmeId}`;
+  const res = await getJson(url);
+  return res.ok ? { url, reviews: res.body.reviews } : null;
+}
+
 export function reviewBlock(slug, swim) {
   const url = `/api/clubs/${slug}/programmes/${swim.programme.id}`;
   let { reviews } = swim;
   let voted = myVote(swim);
+  let admin = null; // set when the viewer may delete comments
   const votes = el('div', { class: 'votes' });
   const comments = el('div', {});
   const status = el('div', { 'aria-live': 'polite' });
@@ -54,7 +70,31 @@ export function reviewBlock(slug, swim) {
     comments.replaceChildren(...(reviews.comments.length ? [el('ul', { class: 'comments', 'data-testid': 'comments' },
       ...reviews.comments.map((c) => el('li', { 'data-testid': 'comment' },
         el('p', { 'data-testid': 'comment-text' }, c.comment),
-        el('small', {}, el('strong', { 'data-testid': 'comment-name' }, c.name), ` · ${formatDate(c.date)}`))))] : []));
+        el('small', {}, el('strong', { 'data-testid': 'comment-name' }, c.name), ` · ${formatDate(c.date)}`),
+        admin && c.id ? deleteButton(c) : null)))] : []));
+  }
+
+  function deleteButton(c) {
+    const button = el('button', { type: 'button', class: 'danger', 'data-testid': 'comment-delete', 'aria-label': `Delete the comment by ${c.name}` }, 'Delete');
+    button.addEventListener('click', async () => {
+      if (!window.confirm(`Delete the comment by ${c.name}?`)) return;
+      button.disabled = true;
+      const res = await deleteJson(`${admin}/${c.id}`);
+      if (!res.ok) { button.disabled = false; status.replaceChildren(message(explain(res), 'error', 'review-error')); return; }
+      status.replaceChildren();
+      reviews = res.body.reviews;
+      draw();
+    });
+    return button;
+  }
+
+  // The admin's own list is up to date (the public one may be a few seconds old) and carries the ids.
+  async function refreshAdmin() {
+    const found = await managed(slug, swim.programme.id);
+    if (!found) return;
+    admin = found.url;
+    reviews = found.reviews;
+    draw();
   }
 
   async function cast(vote) {
@@ -65,6 +105,7 @@ export function reviewBlock(slug, swim) {
       rememberVote(swim, vote);
       reviews = res.body.reviews;
       status.replaceChildren();
+      if (admin) refreshAdmin();
     } else {
       voted = null;
       status.replaceChildren(message(explain(res), 'error', 'review-error'));
@@ -91,10 +132,12 @@ export function reviewBlock(slug, swim) {
     form.reset();
     reviews = res.body.reviews;
     sent.replaceChildren(message('Thanks for sharing!', 'success', 'review-thanks'));
-    return draw();
+    draw();
+    return admin ? refreshAdmin() : undefined;
   });
 
   draw();
+  refreshAdmin();
   return el('div', { class: 'reviews', 'data-testid': 'reviews' }, votes, status, comments,
     el('details', { class: 'set' }, el('summary', { 'data-testid': 'review-open' }, 'Tell us how you really feel'), el('div', { class: 'set-body' }, form)));
 }
