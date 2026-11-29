@@ -56,7 +56,7 @@ npm ci
 node scripts/create-site-admin.js
 ```
 
-It prints a random password for `siteadmin` once and creates the demo set. Sign in at `<site>/admin/` and change the password. Run it again to reset a lost password.
+It prints a random password for `siteadmin` once and creates the demo collection. Sign in at `<site>/admin/` and change the password. Run it again to reset a lost password.
 
 ## Day to day
 

@@ -7,7 +7,7 @@ test('a new club has the demo set active, an empty suggestions set and the demo 
   const t = await setup();
   const c = await t.clubAdmin();
   const view = t.ok(await c.get(c.base));
-  assert.deepEqual(view.sets.map((s) => [s.name, s.active, s.count, s.kind]), [['Demo set', true, 31, 'normal'], ['Suggestions', false, 0, 'suggestions']]);
+  assert.deepEqual(view.sets.map((s) => [s.name, s.active, s.count, s.kind]), [['Demo collection', true, 31, 'normal'], ['Suggestions', false, 0, 'suggestions']]);
   assert.equal(view.group.schedule.mode, 'day');
   assert.equal(view.next.title.length > 0, true);
 });
@@ -19,7 +19,7 @@ test('the demo copy is independent of the template', async () => {
   const demo = t.ok(await admin.get('/api/admin/clubs/demo'));
   const demoSet = demo.sets.find((s) => s.active);
   t.ok(await admin.patch(`/api/admin/clubs/demo/sets/${demoSet.id}`, { name: 'Changed' }));
-  assert.equal(t.ok(await c.get(c.base)).sets[0].name, 'Demo set');
+  assert.equal(t.ok(await c.get(c.base)).sets[0].name, 'Demo collection');
   assert.equal((await t.clubAdmin('second', 'dolphins')).club.slug, 'dolphins');
 });
 
@@ -45,7 +45,7 @@ test('sets: create, rename, activate (only ever one), delete (never the active o
   const view = t.ok(await c.put(`${c.base}/active`, { setId: set.id }));
   assert.deepEqual(view.sets.filter((s) => s.active).map((s) => [s.name, s.details]), [['Winter', 'Cold **water**']]);
   assert.equal((await c.delete(`${c.base}/sets/${set.id}`)).body.error, 'set-active');
-  const demo = view.sets.find((s) => s.name === 'Demo set');
+  const demo = view.sets.find((s) => s.name === 'Demo collection');
   t.ok(await c.delete(`${c.base}/sets/${demo.id}`, { keepProgrammes: true }));
   assert.equal(t.ok(await c.get(c.base)).unfiled, 31);
 });

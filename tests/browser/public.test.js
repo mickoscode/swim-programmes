@@ -55,7 +55,7 @@ test('the archive lists the active set first, opens sets and sorts them', async 
   const page = await t.open('reader');
   await page.goto(t.url('/sea-lions/archive/'));
   await page.waitForSelector(tid('set'));
-  assert.deepEqual(await page.locator(tid('set-name')).allTextContents(), ['Demo set', 'Suggestions']);
+  assert.deepEqual(await page.locator(tid('set-name')).allTextContents(), ['Demo collection', 'Suggestions']);
   assert.equal(await page.locator(tid('set')).first().locator(tid('active-badge')).count(), 1);
   assert.equal(await page.locator(tid('programme')).count(), 0);
   await page.locator(tid('set-summary')).first().click();

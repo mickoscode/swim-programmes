@@ -30,7 +30,7 @@ function setBlock(set) {
     if (!res.ok) { loaded = false; body.replaceChildren(message(explain(res), 'error')); return; }
     body.replaceChildren(
       ...(res.body.set.details ? [el('div', { class: 'set-details', 'data-testid': 'set-details' }, renderMarkdown(res.body.set.details))] : []),
-      ...(res.body.programmes.length ? res.body.programmes.map((p) => programmeCard(p)) : [message('This set has no programmes yet.')]));
+      ...(res.body.programmes.length ? res.body.programmes.map((p) => programmeCard(p)) : [message('This collection has no programmes yet.')]));
   });
   return block;
 }
@@ -43,7 +43,7 @@ if (data) {
   const order = el('select', { 'data-testid': 'order' }, ...Object.entries(ORDERS).map(([value, [label]]) => el('option', { value }, label)));
   const sort = () => list.replaceChildren(...[...others].sort((a, b) => ORDERS[order.value][1](a.set, b.set)).map((o) => o.node));
   fill(el('h1', {}, 'Swim archive'), ...active,
-    others.length ? el('div', { class: 'sort' }, el('h2', {}, 'Other sets'), el('label', {}, 'Sort by ', order)) : null,
+    others.length ? el('div', { class: 'sort' }, el('h2', {}, 'Other collections'), el('label', {}, 'Sort by ', order)) : null,
     list);
   order.addEventListener('change', sort);
   sort();

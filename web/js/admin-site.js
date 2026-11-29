@@ -94,10 +94,10 @@ async function draw() {
     el('h2', {}, 'Settings'),
     toggle(settings.body, 'registrationOpen', 'New accounts', 'Anyone may create an account and a club.'),
     toggle(settings.body, 'suggestionsOpen', 'Swimmer suggestions', 'Anyone may suggest a programme to a club.'),
-    el('h2', {}, 'Demo set'),
+    el('h2', {}, 'Demo collection'),
     el('p', {}, 'Copied into every new club, with its schedule.'),
-    clubs.body.demo ? el('p', {}, el('a', { class: 'button', href: '/admin/club/?id=demo', 'data-testid': 'edit-demo' }, 'Edit the demo set'))
-      : message('There is no demo set. Run scripts/seed-demo-set.js to create it.', 'error'),
+    clubs.body.demo ? el('p', {}, el('a', { class: 'button', href: '/admin/club/?id=demo', 'data-testid': 'edit-demo' }, 'Edit the demo collection'))
+      : message('There is no demo collection. Run scripts/seed-demo-set.js to create it.', 'error'),
     el('details', { class: 'set', 'data-testid': 'about-section' }, el('summary', {}, 'About page'), el('div', { class: 'set-body' },
       form('about-form', [markdownField('Text of the About page', 'about', settings.body.about, { links: true, maxlength: 10000, rows: 14 })], 'Save About page',
         (data) => putJson('/api/site/settings', data), () => { flash('About page saved.'); return draw(); }),

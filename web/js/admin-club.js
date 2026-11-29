@@ -47,9 +47,9 @@ async function draw() {
   if (turn !== drawing) return;
   fill(
     el('h1', { 'data-testid': 'club-heading' }, view.club.name),
-    view.club.demo ? message('This set and its schedule are copied into every new club. Changing it does not change clubs that already exist.') : null,
+    view.club.demo ? message('This collection and its schedule are copied into every new club. Changing it does not change clubs that already exist.') : null,
     view.club.demo ? null : el('p', {}, el('a', { href: `/${view.club.slug}/`, 'data-testid': 'view-club' }, `View /${view.club.slug}/`)),
-    el('nav', { class: 'tabs', 'aria-label': 'Manage' }, link('sets', 'Sets'), link('clone', 'Clone'), link('schedule', 'Schedule'), view.club.demo ? null : link('club', 'My club')),
+    el('nav', { class: 'tabs', 'aria-label': 'Manage' }, link('sets', 'Collections'), link('clone', 'Clone'), link('schedule', 'Schedule'), view.club.demo ? null : link('club', 'My club')),
     takeFlash(),
     ...body);
 }

@@ -104,7 +104,7 @@ export function adminRoutes(router, ctx) {
   router.post('/api/admin/clubs/:club/sets', club(async (req, c) => json(200, { set: await repo.createSet(c.id, setFields(req.body)) })));
 
   router.get('/api/admin/clubs/:club/sets/:set', club(async (req, c) => {
-    const set = req.params.set === NO_SET ? { id: NO_SET, name: 'Not in a set', details: '', kind: 'none' } : await loadSet(c.id, req.params.set);
+    const set = req.params.set === NO_SET ? { id: NO_SET, name: 'Not in a collection', details: '', kind: 'none' } : await loadSet(c.id, req.params.set);
     const group = await repo.getGroup(c.id);
     return json(200, { set: { ...set, active: set.id === group.activeSetId }, programmes: await repo.listProgrammes(c.id, set.id) });
   }));

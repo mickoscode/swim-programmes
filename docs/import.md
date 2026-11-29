@@ -1,10 +1,10 @@
 # Importing a swim archive
 
-A one-off way to create a club and load many sets from text files. Keep your data out of git: `docs/import/` and `docs/raw-archive/` are ignored.
+A one-off way to create a club and load many collections from text files. Keep your data out of git: `docs/import/` and `docs/raw-archive/` are ignored.
 
 ## Files
 
-One `.txt` file per set, with the year in the file name:
+One `.txt` file per collection, with the year in the file name:
 
 ```text
 2031 - Year of the Example
@@ -17,7 +17,7 @@ One `.txt` file per set, with the year in the file name:
 300 WU
 ```
 
-The set is named `<year> <first line without its year>`. A programme starts with its number followed by `.` `)` `:` `*` or `(`, numbers in order. `31(b)`, `0` or numbers above 31 become days 32, 33, … Empty or placeholder bodies (`-`, `xxx`) become "Programme coming soon".
+The collection is named `<year> <first line without its year>`. A programme starts with its number followed by `.` `)` `:` `*` or `(`, numbers in order. `31(b)`, `0` or numbers above 31 become days 32, 33, … Empty or placeholder bodies (`-`, `xxx`) become "Programme coming soon".
 
 ## Settings
 
@@ -42,11 +42,11 @@ The set is named `<year> <first line without its year>`. A programme starts with
 
 ## Run
 
-With AWS credentials for the account, after the site admin and demo set exist:
+With AWS credentials for the account, after the site admin and demo collection exist:
 
 ```sh
 node scripts/import-club.js docs/import/my-club.json          # preview
 node scripts/import-club.js docs/import/my-club.json --yes    # import
 ```
 
-It creates the owner account if needed, with a password nobody knows: set one with **Site admin → Reset password** and give it to the club's admin. Running again leaves existing sets alone (except ones a failed run left short). `--replace` reloads every set from the files, discarding edits made on the site, and rewrites the About page. The active set and schedule are chosen only when the club is created.
+It creates the owner account if needed, with a password nobody knows: set one with **Site admin → Reset password** and give it to the club's admin. Running again leaves existing collections alone (except ones a failed run left short). `--replace` reloads every collection from the files, discarding edits made on the site, and rewrites the About page. The active collection and schedule are chosen only when the club is created.

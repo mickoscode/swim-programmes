@@ -4,7 +4,9 @@
 
 - **Swimmer** (no account): browses any club, sees the next swim and the archive, suggests programmes.
 - **Club admin** (username and password): manages their own club. One club per account unless the site admin raises it.
-- **Site admin** (`siteadmin`): manages every club and account, site settings, the About page and the demo set.
+- **Site admin** (`siteadmin`): manages every club and account, site settings, the About page and the demo collection.
+
+A **collection** (of programmes) is called a `set` in the code, API addresses and stored data.
 
 ## Pages
 
@@ -14,7 +16,7 @@
 | `/help/`, `/about/` | guides; about text (editable by the site admin) | home, help | home, about |
 | `/<club>/` | logo, tagline, description | club name, next swim, archive, suggest, clubs, help | home, about |
 | `/<club>/next/` | the next swim (and the one on now) | as above | |
-| `/<club>/archive/` | active set first, then others (sort by created, modified or name); sets open and close | as above | |
+| `/<club>/archive/` | active collection first, then others (sort by created, modified or name); collections open and close | as above | |
 | `/<club>/suggest/` | suggestion form (author required) and the suggestions so far | as above | |
 | `/admin/`, `/admin/club/`, `/admin/site/` | sign in, club management, site administration | admin menu | home, about |
 
@@ -22,21 +24,21 @@ Every page has a **Sign in** / **Sign out** button at the top right of the heade
 
 ## Data
 
-- **Programme**: id, group id, set id (or none), start and end time (HH:mm, end after start), day (1–31, `*`, or 32–99 for extras), month (1–12 or `*`), year (yyyy or `*`), title (default "Programme <day>"), details (simple Markdown), author (optional, 100 characters), distance in metres (optional).
-- A programme belongs to **one set or none**. Cloning makes an independent copy. Programmes in no set are never shown to swimmers.
-- **Set**: id, name (100 characters), details (optional), created and modified times, its programmes.
-- **Group**: each club has one group, "Main", which holds the active set and the schedule. A set is active because its group points at it, so a group can never have two. More groups can be added later without changing stored programmes.
+- **Programme**: id, group id, collection id (or none), start and end time (HH:mm, end after start), day (1–31, `*`, or 32–99 for extras), month (1–12 or `*`), year (yyyy or `*`), title (default "Programme <day>"), details (simple Markdown), author (optional, 100 characters), distance in metres (optional).
+- A programme belongs to **one collection or none**. Cloning makes an independent copy. Programmes in no collection are never shown to swimmers.
+- **Collection**: id, name (100 characters), details (optional), created and modified times, its programmes.
+- **Group**: each club has one group, "Main", which holds the active collection and the schedule. A collection is active because its group points at it, so a group can never have two. More groups can be added later without changing stored programmes.
 - **Club**: address (fixed after creation), name, tagline, description (Markdown with links), logo, time zone. The time zone is never shown to swimmers; all dates and times are in club time.
 
 ## A new club
 
-Gets a copy of the demo set (active, with the demo's schedule) and an empty, inactive Suggestions set. Suggestions are added to it with the next free day number and the active set's times. If it is deleted, the next suggestion recreates it.
+Gets a copy of the demo collection (active, with the demo's schedule) and an empty, inactive Suggestions collection. Suggestions are added to it with the next free day number and the active collection's times. If it is deleted, the next suggestion recreates it.
 
 ## Schedules
 
-The next swim is the first from the active set that starts after now. A swim in progress is also shown, as "On now". "No programme found" appears only when the active set is empty.
+The next swim is the first from the active collection that starts after now. A swim in progress is also shown, as "On now". "No programme found" appears only when the active collection is empty.
 
-- **Day of month**: day must match (or `*`); month and year are ignored. Days above 31 never match. Each day of the week can be switched on or off (all on by default, at least one on); only dates on enabled days have a swim, so the other dates' programmes are skipped that month. The choice is kept while another schedule is in use, and the demo set's choice is copied to new clubs.
+- **Day of month**: day must match (or `*`); month and year are ignored. Days above 31 never match. Each day of the week can be switched on or off (all on by default, at least one on); only dates on enabled days have a swim, so the other dates' programmes are skipped that month. The choice is kept while another schedule is in use, and the demo collection's choice is copied to new clubs.
 - **Exact date**: day, month and year must match (`*` matches any). If nothing lies ahead, the latest past swim is shown.
 - **Random**: one programme a day, the same for everyone; moves to the next day once that swim has started. The admin's Random button picks another for that date.
 
@@ -46,4 +48,4 @@ Lines starting `- ` are bullets; `**bold**`, `*italic*` or `_italic_`, `__underl
 
 ## Limits
 
-100 sets and 3000 programmes per club, 100 programmes per set (and per suggestions list), 4000 characters per programme, logo up to 300 KB after resizing in the browser. Suggestions: 5 an hour per visitor, 30 a day per club.
+100 collections and 3000 programmes per club, 100 programmes per collection (and per suggestions list), 4000 characters per programme, logo up to 300 KB after resizing in the browser. Suggestions: 5 an hour per visitor, 30 a day per club.
