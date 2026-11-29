@@ -1,7 +1,7 @@
 // Rules that hold for EVERY route, found by listing them: a new route is covered without touching this file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { programme, setup } from './helpers.js';
+import { PASSWORD, programme, setup } from './helpers.js';
 
 const fill = (pattern, values) => pattern.replace(/:([a-z]+)/g, (_, key) => values[key] ?? 'x');
 
@@ -105,4 +105,33 @@ test('the site admin can reset a password, and delete a user with their clubs', 
   assert.equal((await admin.delete('/api/site/users/siteadmin', { confirm: 'siteadmin' })).status, 400);
   t.ok(await admin.delete('/api/site/users/coach', { confirm: 'coach' }));
   assert.deepEqual((await admin.get('/api/site/clubs')).body.clubs, []);
+});
+
+test('a session of a deleted account does not work for whoever takes the name next', async () => {
+  for (const remove of ['by-site-admin', 'by-owner']) {
+    const t = await setup();
+    const old = await t.register('coach');
+    const second = t.client();
+    t.ok(await second.post('/api/auth/login', { username: 'coach', password: PASSWORD }));
+    if (remove === 'by-site-admin') t.ok(await (await t.siteAdmin()).delete('/api/site/users/coach', { confirm: 'coach' }));
+    else t.ok(await old.post('/api/auth/delete', { password: PASSWORD }));
+    const fresh = await t.register('coach'); // the same instant, name and session generation
+    assert.equal((await fresh.get('/api/auth/me')).body.user.name, 'coach');
+    assert.equal((await second.get('/api/auth/me')).body.user, null, remove);
+    assert.equal((await second.get('/api/admin/clubs')).status, 401, remove);
+  }
+});
+
+test('accounts saved before ids existed stay signed in, but their sessions die with them', async () => {
+  const t = await setup();
+  const c = await t.register('veteran');
+  const { uid, ...old } = await t.repo.getUser('veteran');
+  await t.repo.putUser(old);
+  const session = t.client();
+  t.ok(await session.post('/api/auth/login', { username: 'veteran', password: PASSWORD }));
+  assert.equal((await session.get('/api/auth/me')).body.user.name, 'veteran');
+  assert.equal((await c.get('/api/auth/me')).body.user, null, 'the session made with the id no longer matches');
+  await t.repo.deleteUser('veteran');
+  await t.register('veteran');
+  assert.equal((await session.get('/api/auth/me')).body.user, null);
 });

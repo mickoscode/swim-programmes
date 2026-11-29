@@ -11,7 +11,7 @@ const repo = deployedRepo();
 const existing = await repo.getUser(name);
 const password = temporaryPassword();
 await repo.putUser({
-  name, role: 'site-admin', status: 'active', maxClubs: 100, createdAt: existing?.createdAt ?? Date.now(),
+  name, uid: existing?.uid, role: 'site-admin', status: 'active', maxClubs: 100, createdAt: existing?.createdAt ?? Date.now(),
   sessionGen: (existing?.sessionGen ?? 0) + 1, passwordHash: await hashPassword(password),
 });
 if (await ensureDemoSet(repo, name, config.default_time_zone)) console.log('Created the demo collection.');

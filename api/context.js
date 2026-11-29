@@ -8,15 +8,16 @@ export const ADMIN_SESSION_SECONDS = 12 * 3600;
 
 export const cookiesOf = (req) => parseCookies(req.headers.cookie);
 
-// The signed-in admin (club admin or site admin) or null. A suspended user, or a session from before a password
-// change/reset (sessionGen), is not signed in.
+// The signed-in admin (club admin or site admin) or null. A suspended user, a session from before a password
+// change/reset (sessionGen), or one belonging to a deleted account whose name has been taken again (uid), is not
+// signed in.
 export async function currentUser(ctx, req) {
   const token = cookiesOf(req)[ADMIN_COOKIE];
   if (!token) return null;
   const session = await ctx.repo.getSession(sha256(token));
   if (!session) return null;
   const user = await ctx.repo.getUser(session.user);
-  if (!user || user.status !== 'active' || (user.sessionGen ?? 0) !== session.gen) return null;
+  if (!user || user.status !== 'active' || (user.sessionGen ?? 0) !== session.gen || user.uid !== session.uid) return null;
   return user;
 }
 
@@ -32,7 +33,7 @@ export async function requireSiteAdmin(ctx, req) {
 
 export async function startAdminSession(ctx, user) {
   const token = randomToken();
-  await ctx.repo.putSession(sha256(token), { user: user.name, gen: user.sessionGen ?? 0 }, ADMIN_SESSION_SECONDS);
+  await ctx.repo.putSession(sha256(token), { user: user.name, gen: user.sessionGen ?? 0, uid: user.uid }, ADMIN_SESSION_SECONDS);
   return cookie(ADMIN_COOKIE, token, { maxAge: ADMIN_SESSION_SECONDS });
 }
 

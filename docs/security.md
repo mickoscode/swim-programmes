@@ -15,7 +15,7 @@
 
 ## Accounts and input
 
-- Passwords hashed with scrypt; sessions stored as hashes; recovery codes shown once and stored as hashes; sign-in, registration, recovery, suggestion, clone and search rate limits keyed on a hash of the visitor's address.
+- Passwords hashed with scrypt; sessions stored as hashes and tied to one account (a reused username never inherits them); recovery codes shown once and stored as hashes; sign-in, registration, recovery, suggestion, clone and search rate limits keyed on a hash of the visitor's address.
 - Every club route checks ownership; someone else's club looks like it does not exist (`tests/api/security.test.js` enumerates the routes).
 - User text is only ever added to pages as text; links must be `http(s)`. Uploaded logos are identified by their own bytes; SVG is not accepted.
 
