@@ -12,6 +12,13 @@ const MARKS = [
 // [text](https://…) or a bare https://… address.
 const LINK = /\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)]{1,500})\)|(https?:\/\/[^\s<>()\]]{1,500}[^\s<>()\].,;:!?'"])/;
 
+// Children are appended, never spread into el(), so text can only ever become text.
+function wrap(tag, children) {
+  const node = el(tag);
+  node.append(...children);
+  return node;
+}
+
 const link = (href, label) => el('a', { href, target: '_blank', rel: 'noopener noreferrer nofollow' }, label);
 
 // The earliest mark or link in the text is rendered, then what surrounds it, recursively.
@@ -23,7 +30,7 @@ function inline(text, links) {
   }
   for (const { re, tag } of MARKS) {
     const m = re.exec(text);
-    if (m && (!best || m.index < best.m.index)) best = { m, node: () => el(tag, {}, ...inline(m[1], links)) };
+    if (m && (!best || m.index < best.m.index)) best = { m, node: () => wrap(tag, inline(m[1], links)) };
   }
   if (!best) return text ? [text] : [];
   const { m } = best;
@@ -40,7 +47,7 @@ export function renderMarkdown(source, { links = false } = {}) {
     if (bullet) {
       para = null;
       if (!list) root.append(list = el('ul'));
-      list.append(el('li', {}, ...inline(bullet[1], links)));
+      list.append(wrap('li', inline(bullet[1], links)));
     } else if (!line.trim()) {
       list = null;
       para = null;
