@@ -24,7 +24,7 @@ async function draw() {
   const turn = ++drawing;
   const res = await getJson(`/api/admin/clubs/${encodeURIComponent(id)}`);
   if (turn !== drawing) return;
-  if (!res.ok) return fill(el('h1', {}, 'Sorry'), message(explain(res), 'error'), el('p', {}, el('a', { href: '/admin/' }, 'Back to my clubs')));
+  if (!res.ok) return fill(el('h1', {}, 'Sorry'), message(explain(res), 'error'), el('p', {}, el('a', { href: '/admin/' }, 'Back to my club')));
   const view = res.body;
   const club = {
     ...view,

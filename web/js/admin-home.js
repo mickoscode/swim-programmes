@@ -73,7 +73,7 @@ async function signedIn(user) {
     ? 'A recovery code was used to set a new password.' : 'The site admin reset your password.') + ` (${new Date(n.at).toLocaleString()})`);
   const canCreate = user.role === 'site-admin' || clubs.length < maxClubs;
   fill(
-    el('h1', {}, 'My clubs'),
+    el('h1', {}, 'My club'),
     ...notices.map((text) => message(`${text} If this was not you, change your password now.`, 'error', 'notice')),
     notices.length ? button('Dismiss', { id: 'dismiss-notices', kind: 'secondary', onClick: async () => { await postJson('/api/auth/notices/dismiss'); await start(); } }) : null,
     el('ul', { class: 'items', 'data-testid': 'my-clubs' }, ...clubs.map((c) => el('li', {},
