@@ -46,3 +46,7 @@ DYNAMODB_ENDPOINT=http://localhost:8000 npm run test:store
 | CodeQL | pull request, merge, weekly | code scanning |
 
 No keys or secrets are stored in GitHub: workflows assume AWS roles through GitHub's OpenID Connect.
+
+## Licence
+
+[MIT](LICENSE). The licence covers the code in this repository, not the clubs' content on any deployed site.
