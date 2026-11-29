@@ -1,10 +1,10 @@
-// What anyone may read, and the one thing anyone may write (a programme suggestion). Everything under /api/public/
+// What anyone may read, and what anyone may write (programme suggestions and reviews). Everything under /api/public/
 // is cached by CloudFront for a few seconds and is the same for every viewer: never put anything personal there.
 import { clientKey, limit, loadPublicClub } from './context.js';
 import { fail, json } from './http.js';
 import { compareSets, nextSwim } from './lib/schedule.js';
 import { localDateTime } from './lib/time.js';
-import { LIMITS, programmeFields, text } from './lib/validate.js';
+import { LIMITS, programmeFields, reviewFields, text } from './lib/validate.js';
 import { NO_SET } from './repo.js';
 
 const CACHE_SECONDS = 10;
@@ -16,6 +16,12 @@ export const publicProgramme = (p) => ({
 });
 // The time zone is never sent to swimmers.
 export const publicClub = (c) => ({ slug: c.slug, name: c.name, tagline: c.tagline, description: c.description, logo: c.logo });
+
+// Dates are the club's; the time zone itself is not sent.
+const publicReviews = (club, r) => ({
+  up: r.up, down: r.down,
+  comments: r.comments.map((c) => ({ name: c.name, comment: c.comment, date: localDateTime(c.at, club.timeZone).date })),
+});
 
 export function publicRoutes(router, ctx) {
   const { repo } = ctx;
@@ -39,8 +45,44 @@ export function publicRoutes(router, ctx) {
     const group = await repo.getGroup(club.id);
     const programmes = group?.activeSetId ? await repo.listProgrammes(club.id, group.activeSetId, EVENTUAL) : [];
     const result = nextSwim(programmes, group?.schedule ?? { mode: 'day' }, localDateTime(ctx.now(), club.timeZone), `${club.id}|${group?.id}`);
-    const show = (swim) => swim && { date: swim.date, programme: publicProgramme(swim.programme) };
-    return reply({ club: publicClub(club), state: result.state, next: show(result.next), current: show(result.current) });
+    const show = async (swim) => swim && {
+      date: swim.date, programme: publicProgramme(swim.programme), reviews: publicReviews(club, await repo.getReviews(club.id, swim.programme.id, EVENTUAL)),
+    };
+    const [next, current] = await Promise.all([show(result.next), show(result.current)]);
+    return reply({ club: publicClub(club), state: result.state, next, current });
+  });
+
+  // ---- reviews, just for fun: no account needed. Only programmes of the active collection can be reviewed.
+  async function reviewable(req) {
+    const club = await loadPublicClub(ctx, req.params.slug);
+    const group = await repo.getGroup(club.id);
+    const id = req.params.programme;
+    const programme = group?.activeSetId && /^[a-z0-9]{12}$/.test(id) ? await repo.getProgramme(club.id, group.activeSetId, id) : null;
+    return { club, programme: programme ?? fail(400, 'no-programme') };
+  }
+  const reviewsOf = async (club, programme) => json(200, { reviews: publicReviews(club, await repo.getReviews(club.id, programme.id)) });
+
+  router.post('/api/clubs/:slug/programmes/:programme/vote', async (req) => {
+    const vote = req.body?.vote;
+    if (!['up', 'down'].includes(vote)) fail(400, 'invalid-request');
+    const { club, programme } = await reviewable(req);
+    // Generous per address, as a whole squad may share the pool's connection.
+    await limit(ctx, `vote#${clientKey(req)}#${programme.id}`, 86_400, 15);
+    await limit(ctx, `vote#${clientKey(req)}`, 3600, 60);
+    await limit(ctx, `vote-club#${club.id}`, 86_400, 500);
+    await repo.addVote(club.id, programme.id, vote);
+    return reviewsOf(club, programme);
+  });
+
+  router.post('/api/clubs/:slug/programmes/:programme/comments', async (req) => {
+    const { club, programme } = await reviewable(req);
+    // The same hidden field as the suggestion form: only robots fill it in.
+    if (req.body?.website) return reviewsOf(club, programme);
+    const review = reviewFields(req.body);
+    await limit(ctx, `comment#${clientKey(req)}`, 3600, 8);
+    await limit(ctx, `comment-club#${club.id}`, 86_400, 60);
+    await repo.addComment(club.id, programme.id, review);
+    return reviewsOf(club, programme);
   });
 
   // The sets, active first. Programmes are fetched a set at a time, when it is opened.

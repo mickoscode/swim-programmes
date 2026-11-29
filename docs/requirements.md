@@ -15,7 +15,7 @@ A **collection** (of programmes) is called a `set` in the code, API addresses an
 | `/` | logo, tagline, how it works, clubs (oldest first) | home, help | home, about |
 | `/help/`, `/about/` | guides; about text (editable by the site admin) | home, help | home, about |
 | `/<club>/` | one row with the logo on the left and the name over the tagline beside it; then the description | club name, next swim, archive, suggest, clubs, help | home, about |
-| `/<club>/next/` | the next swim (and the one on now) | as above | |
+| `/<club>/next/` | the next swim (and the one on now), each with its reviews | as above | |
 | `/<club>/archive/` | active collection first, then others (sort by created, modified or name); collections open and close | as above | |
 | `/<club>/suggest/` | suggestion form (author required) and the suggestions so far | as above | |
 | `/admin/`, `/admin/club/`, `/admin/site/` | sign in, club management, site administration | admin menu | home, about |
@@ -34,6 +34,15 @@ Every page has a **Sign in** / **Sign out** button at the top right of the heade
 
 Gets a copy of the demo collection (active, with the demo's schedule) and an empty, inactive Suggestions collection. Suggestions are added to it with the next free day number and the active collection's times. If it is deleted, the next suggestion recreates it.
 
+## Reviews
+
+Just for fun, on the next swim page only, with no account. Under each programme shown: thumbs up and thumbs down with their counts, written reviews (newest first), and a "Tell us how you really feel" form (name up to 40 characters, comment up to 500, both required).
+
+- Reviews belong to the programme: they show whenever it comes up again, stay when it moves to another collection, and are removed when it is deleted. A clone starts with none.
+- A browser can vote once on a programme each time it comes up.
+- Rude words and links are refused (a basic filter, not a guarantee). The newest 50 written reviews of a programme are kept.
+- There is no moderation screen: a review goes only when its programme (or club) is deleted.
+
 ## Schedules
 
 The next swim is the first from the active collection that starts after now. A swim in progress is also shown, as "On now". "No programme found" appears only when the active collection is empty.
@@ -48,4 +57,4 @@ Lines starting `- ` are bullets; `**bold**`, `*italic*` or `_italic_`, `__underl
 
 ## Limits
 
-100 collections and 3000 programmes per club, 100 programmes per collection (and per suggestions list), 4000 characters per programme, logo up to 300 KB after resizing in the browser. Suggestions: 5 an hour per visitor, 30 a day per club.
+100 collections and 3000 programmes per club, 100 programmes per collection (and per suggestions list), 4000 characters per programme, logo up to 300 KB after resizing in the browser. Suggestions: 5 an hour per visitor, 30 a day per club. Votes: 60 an hour per visitor address (15 a day on one programme), 500 a day per club. Written reviews: 8 an hour per visitor address, 60 a day per club.

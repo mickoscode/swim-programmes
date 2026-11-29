@@ -18,6 +18,10 @@ The admin session is the `swim_admin` cookie (HttpOnly, Secure, SameSite=Strict,
 | `GET /api/public/clubs/:slug/sets/:set` | a collection and its programmes |
 | `GET /api/public/clubs/:slug/suggestions` | suggested programmes, newest first |
 | `POST /api/clubs/:slug/suggest` | `{ author, details, title?, distance? }` (not cached) |
+| `POST /api/clubs/:slug/programmes/:programme/vote` | `{ vote: up\|down }`; returns `reviews` (not cached) |
+| `POST /api/clubs/:slug/programmes/:programme/comments` | `{ name, comment }`; returns `reviews` (not cached) |
+
+Each swim returned by `next` carries `reviews`: `{ up, down, comments: [{ name, comment, date }] }`. Only programmes of the active collection can be reviewed.
 
 ## Accounts
 
