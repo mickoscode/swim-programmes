@@ -1,5 +1,6 @@
 // Club admins (and the site admin) managing clubs, sets, programmes, schedules, and cloning.
 import { limit, loadManagedClub, requireUser } from './context.js';
+import { publicReviews } from './routes-public.js';
 import { fail, json } from './http.js';
 import { randomId } from './lib/passwords.js';
 import { ALL_WEEKDAYS, compareSets, nextSwim, reroll } from './lib/schedule.js';
@@ -154,6 +155,21 @@ export function adminRoutes(router, ctx) {
     await repo.deleteProgramme(c.id, programme);
     await repo.touchSet(c.id, programme.setId);
     return json(200, { ok: true });
+  }));
+
+  // ---- swimmers' reviews: the club's admin sees them with ids, and can remove a written one
+  async function managedReviews(c, programmeId) {
+    if (!/^[a-z0-9]{12}$/.test(programmeId)) fail(400, 'no-programme');
+    return json(200, { reviews: publicReviews(c, await repo.getReviews(c.id, programmeId), { ids: true }) });
+  }
+
+  router.get('/api/admin/clubs/:club/reviews/:programme', club((req, c) => managedReviews(c, req.params.programme)));
+
+  router.delete('/api/admin/clubs/:club/reviews/:programme/:review', club(async (req, c) => {
+    const { programme, review } = req.params;
+    if (!/^[a-z0-9]{12}$/.test(programme) || !/^\d{15}-[a-z0-9]{6}$/.test(review)) fail(400, 'invalid-request');
+    await repo.deleteComment(c.id, programme, review);
+    return managedReviews(c, programme);
   }));
 
   // ---- which set is active, and how programmes are scheduled

@@ -21,7 +21,7 @@
 
 ## Things to know
 
-- Anyone can vote on and review the programmes on a next swim page. Rude-word and link filtering is basic, there is no off switch and no moderation screen (deleting the programme removes its reviews).
+- Anyone can vote on and review the programmes on a next swim page. Rude-word and link filtering is basic and there is no off switch. A club's admin can delete a written review from that page (only while the programme is shown there).
 - Anyone can register and publish content while registration is open, and anyone can suggest a programme while suggestions are open. The site admin can close both, hide or delete clubs and suspend accounts.
 - Distributed abuse can exhaust the API's throttle or the table's capacity and slow the site; costs stay capped.
 - The administrator of the GitHub repository and the AWS account is trusted completely.

@@ -77,3 +77,24 @@ test('reviews follow a moved programme and go when it is deleted; a clone starts
   t.ok(await c.delete(`${c.base}/sets/-/programmes/${shown.id}`));
   assert.equal((await t.repo.getReviews(c.club.id, shown.id)).up, 0);
 });
+
+test('only the club admin and the site admin can delete a written review', async () => {
+  const { t, c, shown, url, next } = await world();
+  t.ok(await t.client().post(`${url}/comments`, { name: 'a', comment: 'keep' }));
+  t.clock.ms += 1000;
+  t.ok(await t.client().post(`${url}/comments`, { name: 'b', comment: 'remove' }));
+  assert.ok((await next()).reviews.comments.every((x) => !('id' in x)), 'the public never sees ids');
+  const path = `${c.base}/reviews/${shown.id}`;
+  const [target] = t.ok(await c.get(path)).reviews.comments;
+  const intruder = await t.clubAdmin('other', 'dolphins');
+  assert.equal((await t.client().delete(`${path}/${target.id}`)).status, 401);
+  assert.equal((await intruder.delete(`${path}/${target.id}`)).body.error, 'no-club');
+  assert.equal((await intruder.delete(`${intruder.base}/reviews/${shown.id}/${target.id}`)).status, 200, 'harmless through your own club');
+  assert.equal((await next()).reviews.comments.length, 2);
+  for (const bad of ['up', 'x', `${target.id}x`]) assert.equal((await c.delete(`${path}/${bad}`)).status, 400, bad);
+  assert.deepEqual(t.ok(await c.delete(`${path}/${target.id}`)).reviews.comments.map((x) => x.comment), ['keep']);
+  const admin = await t.siteAdmin();
+  const [last] = t.ok(await admin.get(path)).reviews.comments;
+  t.ok(await admin.delete(`${path}/${last.id}`));
+  assert.deepEqual((await next()).reviews.comments, []);
+});

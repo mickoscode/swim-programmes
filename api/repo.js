@@ -174,10 +174,13 @@ export function createRepo(store, now) {
     async getReviews(clubId, programmeId, opts) {
       const rows = await store.query(clubKey(clubId), `R#${programmeId}#`, opts);
       const count = (vote) => rows.find((r) => r.sk === `R#${programmeId}#${vote}`)?.data.count ?? 0;
-      const comments = rows.filter((r) => r.sk.startsWith(`R#${programmeId}#c#`)).map((r) => r.data).reverse();
+      const prefix = `R#${programmeId}#c#`;
+      // A comment's id is the end of its key, with a dash so that it fits in an address.
+      const comments = rows.filter((r) => r.sk.startsWith(prefix)).map((r) => ({ ...r.data, id: r.sk.slice(prefix.length).replace('#', '-') })).reverse();
       return { up: count('up'), down: count('down'), comments };
     },
     addVote: (clubId, programmeId, vote) => store.increment(clubKey(clubId), `R#${programmeId}#${vote}`),
+    deleteComment: (clubId, programmeId, id) => store.delete(clubKey(clubId), `R#${programmeId}#c#${id.replace('-', '#')}`),
     // Only the newest are kept, so one programme can never grow without end.
     async addComment(clubId, programmeId, review) {
       const prefix = `R#${programmeId}#c#`;

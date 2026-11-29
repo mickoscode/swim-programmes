@@ -44,6 +44,8 @@ All under `/api/admin/`; `:club` must be yours (the site admin may use any, incl
 | `PUT clubs/:club/schedule`, `POST clubs/:club/schedule/reroll` | `{ mode: day\|exact\|random, weekdays? }` (`weekdays`: swim days for `day`, 1 Monday to 7 Sunday; omitted keeps them); pick another |
 | `POST clubs/:club/clone-set` | `{ fromClubId, setId, name? }` |
 | `POST clubs/:club/clone-programme` | `{ fromClubId, fromSetId, programmeId, toSetId }` |
+| `GET clubs/:club/reviews/:programme` | a programme's reviews, with comment ids |
+| `DELETE clubs/:club/reviews/:programme/:review` | remove a written review; returns the rest |
 | `GET directory`, `GET search?q=` | clubs; collections and programmes of every public club |
 
 ## Site admin
