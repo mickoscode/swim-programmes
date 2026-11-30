@@ -15,7 +15,7 @@ Build and share swim programmes for your club. Club admins create a club, build 
 | `terraform/bootstrap/` | State bucket, CI roles and this repository's GitHub settings, applied from an admin computer |
 | `scripts/` | Build, bootstrap, local server, site admin, demo collection, archive import, live site check |
 | `tests/` | `unit/`, `api/` (in-memory store, controlled clock), `store/` (DynamoDB Local), `browser/` (Chromium) |
-| `docs/` | [Setup](docs/setup.md), [requirements](docs/requirements.md), [API](docs/api.md), [import](docs/import.md), [security](docs/security.md) |
+| `docs/` | [**Design**](docs/design/README.md) (how it all works), [setup](docs/setup.md), [requirements](docs/requirements.md), [API](docs/api.md), [import](docs/import.md), [security](docs/security.md) |
 
 ## Develop
 
