@@ -16,7 +16,7 @@ A **collection** (of programmes) is called a `set` in the code, API addresses an
 | `/help/`, `/about/` | guides; about text (editable by the site admin) | home, help | home, about |
 | `/<club>/` | one row with the logo on the left and the name over the tagline beside it; then the description | club name, next swim, archive, suggest, clubs, help | home, about |
 | `/<club>/next/` | the next swim (and the one on now), each with its reviews; the heading is one line, "Next swim:" on the left and the underlined time and date on the right | as above | |
-| `/<club>/archive/` | active collection first, then others (sort by created, modified or name); collections open and close | as above | |
+| `/<club>/archive/` | active collection first, then others (sort by created, modified or name); collections open and close; copy and share buttons | as above | |
 | `/<club>/suggest/` | suggestion form (author required) and the suggestions so far | as above | |
 | `/admin/`, `/admin/club/`, `/admin/site/` | sign in, club management, site administration | admin menu | home, about |
 
@@ -33,6 +33,11 @@ Every page has a **Sign in** / **Sign out** button at the top right of the heade
 ## A new club
 
 Gets a copy of the demo collection (active, with the demo's schedule) and an empty, inactive Suggestions collection. Suggestions are added to it with the next free day number and the active collection's times. If it is deleted, the next suggestion recreates it.
+
+## Copying and sharing on the archive
+
+- Each collection and each programme has a copy button that puts it on the clipboard as plain text, exactly as typed: title, "by" author, distance and programme; a collection is its name and description followed by its programmes, separated by `---`.
+- Each collection has a share button that copies its link, `/<club>/archive/?collection=<id>`. That page lists the linked collection first and open, then the active one. An unknown id gives the usual page. A link stops working if the collection is deleted.
 
 ## Reviews
 

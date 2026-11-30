@@ -17,6 +17,7 @@ export async function launch() {
   // Console errors and CSP violations on any page fail the test (expected API refusals aside).
   const open = async (label, width = 360) => {
     const context = await browser.newContext({ viewport: { width, height: 780 }, isMobile: width < 600, hasTouch: width < 600, timezoneId: 'Australia/Perth' });
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: url('').replace(/\/$/, '') });
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error' && !/status of (401|400|409|429)/.test(m.text())) errors.push(`${label}: ${m.text()}`); });
