@@ -7,11 +7,13 @@ import config from './site-config.js';
 
 export const slug = /^\/([a-z0-9-]+)\//.exec(location.pathname)?.[1] ?? '';
 
-// Loads /api/public/clubs/<slug><rest> and draws the header. -> the answer, or null when the page shows an error.
-export async function loadClubPage(rest, title) {
+// Loads /api/public/clubs/<slug><rest> and draws the header. -> the answer, or null when the page shows an error (or
+// `handled` has dealt with it).
+export async function loadClubPage(rest, title, { handled } = {}) {
   renderFooter();
   const res = await getJson(`/api/public/clubs/${slug}${rest}`);
   if (!res.ok) {
+    if (handled?.(res)) return null;
     renderHeader();
     const missing = res.body?.error === 'no-club';
     fill(el('h1', {}, missing ? 'Club not found' : 'Sorry'), message(explain(res), 'error'), el('p', {}, el('a', { href: '/' }, 'See all clubs')));
