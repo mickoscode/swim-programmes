@@ -1,5 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createClub, launch, PASSWORD, tid } from './helpers.js';
 import { makePng } from '../png.js';
 
@@ -119,6 +120,26 @@ test('club details and logo show on the public page', async () => {
     assert.ok(Math.abs(logo.left - (page.width - right)) <= 2, `${width}: centred`);
     if (process.env.SHOTS_DIR) await visitor.screenshot({ path: `${process.env.SHOTS_DIR}/club-head-${width}.png` });
   }
+});
+
+test('export downloads everything as one file', async () => {
+  await coach.click(tid('tab-club'));
+  const [file] = await Promise.all([coach.waitForEvent('download'), coach.click(tid('export'))]);
+  assert.equal(file.suggestedFilename(), 'sea-lions-programmes-2027-01-13.json');
+  const data = JSON.parse(readFileSync(await file.path(), 'utf8'));
+  const club = await t.app.repo.getClubBySlug('sea-lions');
+  const stored = await t.app.repo.listAllProgrammes(club.id);
+  assert.equal(data.format, 'swim-programmes/club');
+  assert.deepEqual([data.club.address, data.schedule.mode], ['sea-lions', 'random']);
+  assert.deepEqual(data.collections.map((c) => c.name).sort(), ['Demo collection', 'Suggestions', 'Summer set']);
+  assert.equal(data.collections.filter((c) => c.active).length, 1);
+  const exported = [...data.collections.flatMap((c) => c.programmes), ...data.drafts];
+  assert.deepEqual(exported.map((p) => p.id).sort(), stored.map((p) => p.id).sort());
+  const dawn = exported.find((p) => p.title === 'Dawn patrol II');
+  assert.deepEqual([dawn.day, dawn.start, dawn.author, dawn.distance, dawn.details], [13, '05:30', 'Sam', 2500, '- 10 x 100 **hard**']);
+  assert.doesNotMatch(JSON.stringify(data), /owner|coach|passwordHash/);
+  await coach.locator(tid('exported'), { hasText: `${stored.length} programmes` }).waitFor();
+  await t.fits(coach, 'admin-export');
 });
 
 test('a second club searches for and clones a programme and a set', async () => {

@@ -43,6 +43,24 @@ On the next swim page, « and » step one swim at a time through the schedule (d
 - Each collection and each programme has a copy button that puts it on the clipboard as plain text, exactly as typed: title, "by" author, distance and programme; a collection is its name and description followed by its programmes, separated by `---`.
 - Each collection has a share button that copies its link, `/<club>/archive/?collection=<id>`. That page lists the linked collection first and open, then the active one. An unknown id gives the usual page. A link stops working if the collection is deleted.
 
+## Export
+
+A club's admin (and the site admin) can download one JSON file from **My club → Export**:
+
+```json
+{
+  "format": "swim-programmes/club", "version": 1, "exported": "<time>",
+  "club": { "name": "", "address": "", "timeZone": "" },
+  "schedule": { "mode": "day", "swimDays": [2, 4, 6] },
+  "collections": [{ "id": "", "name": "", "details": "", "suggestions": false, "active": true, "created": "", "modified": "", "programmes": [
+    { "id": "", "day": 1, "month": "*", "year": "*", "start": "05:30", "end": "06:30", "title": "", "author": "", "distance": null, "details": "" }
+  ] }],
+  "drafts": []
+}
+```
+
+`drafts` are programmes in no collection; `swimDays` run from 1 (Monday) to 7 (Sunday). Reviews, the logo, the club's description and accounts are not included. There is no import yet.
+
 ## Reviews
 
 Just for fun, on the next swim page only, with no account. Under each programme shown: thumbs up and thumbs down with their counts, written reviews (newest first), and a "Tell us how you really feel" form (name up to 40 characters, comment up to 500, both required).
