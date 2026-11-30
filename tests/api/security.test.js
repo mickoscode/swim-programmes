@@ -135,3 +135,12 @@ test('accounts saved before ids existed stay signed in, but their sessions die w
   await t.register('veteran');
   assert.equal((await session.get('/api/auth/me')).body.user, null);
 });
+
+test('the directory marks only the clubs the caller may manage', async () => {
+  const { t, victim } = await world();
+  const other = await t.clubAdmin('other', 'dolphins');
+  const mine = async (c) => (await c.get('/api/admin/directory')).body.clubs.filter((x) => x.managed).map((x) => x.slug);
+  assert.deepEqual(await mine(victim), ['sea-lions']);
+  assert.deepEqual(await mine(other), ['dolphins']);
+  assert.deepEqual((await mine(await t.siteAdmin())).sort(), ['dolphins', 'sea-lions']);
+});

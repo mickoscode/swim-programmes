@@ -72,3 +72,26 @@ test('a session that has ended goes back to Sign in', async () => {
   await page.goto(t.url('/help/'));
   await page.locator(tid('signin')).waitFor();
 });
+
+test('Admin goes straight to your own club, otherwise to the admin pages; swimmers never see it', async () => {
+  const swimmer = await t.open('swimmer');
+  await swimmer.goto(t.url('/sea-lions/'));
+  await swimmer.locator(tid('signin')).waitFor();
+  assert.equal(await swimmer.locator(tid('admin')).count(), 0);
+  const rival = await t.open('rival');
+  await createClub(t, rival, { user: 'rival', name: 'Dolphins', slug: 'dolphins' });
+  for (const path of ['/', '/help/', '/sea-lions/next/']) {
+    await rival.goto(t.url(path));
+    await rival.locator(tid('admin')).waitFor();
+    await rival.waitForLoadState('networkidle');
+    assert.equal(await rival.getAttribute(tid('admin'), 'href'), '/admin/', path);
+  }
+  for (const path of ['/dolphins/', '/dolphins/next/', '/dolphins/archive/', '/dolphins/suggest/']) {
+    await rival.goto(t.url(path));
+    await rival.locator(`${tid('admin')}[href^="/admin/club/?id="]`).waitFor();
+    await t.fits(rival, `admin-button-${path.replaceAll('/', '_')}`);
+  }
+  await rival.click(tid('admin'));
+  await rival.locator(tid('club-heading'), { hasText: 'Dolphins' }).waitFor();
+  t.clean();
+});

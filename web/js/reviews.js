@@ -1,5 +1,5 @@
 // Under a programme on the next swim page: thumbs up and down, "Tell us how you really feel", and what others said.
-import { noted } from './account.js';
+import { managedClubId } from './account.js';
 import { deleteJson, getJson, postJson } from './api.js';
 import { el } from './dom.js';
 import { explain } from './errors.js';
@@ -34,16 +34,12 @@ function rememberVote({ date, programme }, vote) {
   try { localStorage.setItem(voteKey(programme.id), `${date}|${vote}`); } catch { /* private mode */ }
 }
 
-// Someone signed in may be this club's admin (or the site admin): then the API lists the comments with ids, and they
-// get a delete button. -> the admin address of a programme's reviews and the list, or null. Visitors who never signed
-// in ask nothing.
-let directory = null;
+// The club's admin (or the site admin) gets the comments with their ids, and a delete button on each. -> the admin
+// address of a programme's reviews and the list, or null.
 async function managed(slug, programmeId) {
-  if (!noted()) return null;
-  directory ??= getJson('/api/admin/directory');
-  const club = (await directory).body?.clubs?.find((c) => c.slug === slug);
-  if (!club) return null;
-  const url = `/api/admin/clubs/${club.id}/reviews/${programmeId}`;
+  const id = await managedClubId(slug);
+  if (!id) return null;
+  const url = `/api/admin/clubs/${id}/reviews/${programmeId}`;
   const res = await getJson(url);
   return res.ok ? { url, reviews: res.body.reviews } : null;
 }

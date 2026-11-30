@@ -20,7 +20,7 @@ A **collection** (of programmes) is called a `set` in the code, API addresses an
 | `/<club>/suggest/` | suggestion form (author required) and the suggestions so far | as above | |
 | `/admin/`, `/admin/club/`, `/admin/site/` | sign in, club management, site administration | admin menu | home, about |
 
-Every page has a **Sign in** / **Sign out** button at the top right of the header. Sign in leads to `/admin/`; signing out on a public page stays on it.
+Every page has a **Sign in** / **Sign out** button at the top right of the header. Sign in leads to `/admin/`; signing out on a public page stays on it. Signed in, public pages also show an **Admin** button beside it: on a club the person manages it opens that club's management page, elsewhere `/admin/`.
 
 ## Data
 
