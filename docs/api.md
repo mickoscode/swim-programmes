@@ -46,7 +46,7 @@ All under `/api/admin/`; `:club` must be yours (the site admin may use any, incl
 | `POST clubs/:club/clone-programme` | `{ fromClubId, fromSetId, programmeId, toSetId }` |
 | `GET clubs/:club/reviews/:programme` | a programme's reviews, with comment ids |
 | `DELETE clubs/:club/reviews/:programme/:review` | remove a written review; returns the rest |
-| `GET directory`, `GET search?q=` | clubs; collections and programmes of every public club |
+| `GET directory`, `GET search?q=` | clubs (`managed`: yours to manage); collections and programmes of every public club |
 
 ## Site admin
 

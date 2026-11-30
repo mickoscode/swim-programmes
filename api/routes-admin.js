@@ -232,11 +232,11 @@ export function adminRoutes(router, ctx) {
     return json(200, { programme: copy });
   }));
 
-  // Every club for the clone dialog (id and name only).
+  // Every club for the clone dialog (id and name only), marking those the caller may manage.
   router.get('/api/admin/directory', async (req) => {
     const user = await requireUser(ctx, req);
     const clubs = (await repo.listClubs()).filter((c) => c.status === 'active' || c.owner === user.name || user.role === 'site-admin');
-    return json(200, { clubs: clubs.map((c) => ({ id: c.id, slug: c.slug, name: c.name })) });
+    return json(200, { clubs: clubs.map((c) => ({ id: c.id, slug: c.slug, name: c.name, managed: user.role === 'site-admin' || c.owner === user.name })) });
   });
 
   // Searches the sets and programmes of every public club (words must all appear, in any of the fields).

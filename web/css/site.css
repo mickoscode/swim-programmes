@@ -25,7 +25,7 @@ p, li, summary { overflow-wrap: anywhere; }
 /* Phone: brand and account button on top, the menu below. Wider: one row, the button last. */
 .header-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
 .header-bar nav { grid-column: 1 / -1; grid-row: 2; }
-.header-bar .account { grid-column: 2; grid-row: 1; justify-self: end; min-height: 2.5rem; }
+.header-bar .account { grid-column: 2; grid-row: 1; justify-self: end; display: flex; gap: .4rem; min-height: 2.5rem; }
 @media (max-width: 43.99rem) {
   .header-bar .brand { font-size: 1rem; }
   .bar a.account-button, button.account-button { font-size: .9rem; padding-left: .55rem; padding-right: .55rem; }

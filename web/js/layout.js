@@ -18,7 +18,7 @@ export function renderHeader({ club } = {}) {
   const brand = club
     ? el('a', { class: 'brand', href: `/${club.slug}/`, 'data-testid': 'brand' }, club.name)
     : el('a', { class: 'brand', href: '/', 'data-testid': 'brand' }, el('img', { src: '/img/mark.png', alt: '', width: 32, height: 32 }), config.siteName);
-  showHeader(brand, 'Main', items.map((i) => navLink(i, here)), publicAccountSlot());
+  showHeader(brand, 'Main', items.map((i) => navLink(i, here)), publicAccountSlot(club?.slug));
 }
 
 export function renderFooter() {
