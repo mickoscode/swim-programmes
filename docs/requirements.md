@@ -34,6 +34,10 @@ Every page has a **Sign in** / **Sign out** button at the top right of the heade
 
 Gets a copy of the demo collection (active, with the demo's schedule) and an empty, inactive Suggestions collection. Suggestions are added to it with the next free day number and the active collection's times. If it is deleted, the next suggestion recreates it.
 
+## Earlier and later swims
+
+On the next swim page, « and » step one swim at a time through the schedule (day of month and exact date), up to 400 days either way, with "Back to next swim". Reviews can be left on the swim shown, including one that has finished. Earlier swims are what the current schedule and active collection say, not a record of what was swum. A random schedule has no arrows.
+
 ## Copying and sharing on the archive
 
 - Each collection and each programme has a copy button that puts it on the clipboard as plain text, exactly as typed: title, "by" author, distance and programme; a collection is its name and description followed by its programmes, separated by `---`.

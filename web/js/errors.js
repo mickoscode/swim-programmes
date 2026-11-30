@@ -35,6 +35,7 @@ const ERRORS = {
   'programme-limit': 'This club has reached its limit of programmes.',
   'no-club': 'That club does not exist.',
   'no-set': 'That collection no longer exists.',
+  'no-swim': 'That swim is no longer on the schedule.',
   'no-programme': 'That programme no longer exists.',
   'no-user': 'That account no longer exists.',
   'invalid-weekdays': 'Choose at least one swim day.',

@@ -77,6 +77,29 @@ export function nextSwim(programmes, schedule, now, seed) {
   return { state: 'unscheduled', next: { date: null, programme: [...programmes].sort(compareProgrammes)[0] }, current };
 }
 
+// The swims either side of one, for stepping through the schedule. -> { earlier, later } ({ date, programme } | null),
+// or null when that programme is not swum on that date. Worked out from the schedule and active collection as they are
+// now, so it is what the current set-up says, not a record. A random schedule has no neighbours: its picks for other
+// days are not fixed.
+export function neighbours(programmes, schedule, date, programmeId) {
+  if (schedule.mode === 'random') return null;
+  const swims = (d) => onDate(programmes, d, schedule).sort(byStart);
+  const today = swims(date);
+  const index = today.findIndex((p) => p.id === programmeId);
+  if (index === -1) return null;
+  const step = (direction) => {
+    const sameDay = today[index + direction];
+    if (sameDay) return { date, programme: sameDay };
+    for (let i = 1; i <= LOOKAHEAD; i++) {
+      const d = addDays(date, direction * i);
+      const list = swims(d);
+      if (list.length) return { date: d, programme: list.at(direction > 0 ? 0 : -1) };
+    }
+    return null;
+  };
+  return { earlier: step(-1), later: step(1) };
+}
+
 // The admin's "random" button: another programme for the next swim's date. -> { date, programmeId } | null
 export function reroll(programmes, schedule, now, seed, choose = Math.random) {
   const upcoming = nextSwim(programmes, { ...schedule, mode: 'random' }, now, seed);

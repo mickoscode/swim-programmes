@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextSwim, randomPick, reroll } from '../../api/lib/schedule.js';
+import { neighbours, nextSwim, randomPick, reroll } from '../../api/lib/schedule.js';
 
 const p = (id, day, extra = {}) => ({ id, day, month: '*', year: '*', start: '05:30', end: '06:30', createdAt: 1, ...extra });
 const month = Array.from({ length: 31 }, (_, i) => p(`d${String(i + 1).padStart(2, '0')}`, i + 1));
@@ -96,4 +96,30 @@ test('day of month: a lone programme waits for its date to fall on a swim day', 
 
 test('swim days do not affect the other schedules', () => {
   for (const mode of ['exact', 'random']) assert.equal(nextSwim(month, { mode, weekdays: [2] }, at('2027-01-13'), 's').next.date, '2027-01-13');
+});
+
+const around = (list, schedule, date, id) => {
+  const r = neighbours(list, schedule, date, id);
+  return r && [r.earlier, r.later].map((x) => x && `${x.date} ${x.programme.id}`);
+};
+
+test('neighbours step through swim days and across months', () => {
+  const days = { mode: 'day', weekdays: [2, 4, 6] };
+  assert.deepEqual(around(month, days, '2026-12-01', 'd01'), ['2026-11-28 d28', '2026-12-03 d03']);
+  assert.deepEqual(around(month, { mode: 'day' }, '2027-03-01', 'd01'), ['2027-02-28 d28', '2027-03-02 d02']);
+});
+
+test('neighbours step through several swims in a day in time order', () => {
+  const list = [p('late', 13, { start: '17:00', end: '18:00' }), p('early', 13)];
+  assert.deepEqual(around(list, { mode: 'day' }, '2027-01-13', 'early'), ['2026-12-13 late', '2027-01-13 late']);
+  assert.deepEqual(around(list, { mode: 'day' }, '2027-01-13', 'late'), ['2027-01-13 early', '2027-02-13 early']);
+});
+
+test('neighbours end where an exact schedule ends, and do not exist off the schedule or for random', () => {
+  const list = [p('a', 5, { month: 3, year: 2027 }), p('b', 9, { month: 3, year: 2027 })];
+  assert.deepEqual(around(list, { mode: 'exact' }, '2027-03-05', 'a'), [null, '2027-03-09 b']);
+  assert.deepEqual(around(list, { mode: 'exact' }, '2027-03-09', 'b'), ['2027-03-05 a', null]);
+  assert.equal(around(list, { mode: 'exact' }, '2027-03-06', 'a'), null);
+  assert.equal(around(month, { mode: 'day', weekdays: [1] }, '2026-12-01', 'd01'), null);
+  assert.equal(around(month, { mode: 'random' }, '2027-01-13', 'd13'), null);
 });

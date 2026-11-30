@@ -13,7 +13,8 @@ The admin session is the `swim_admin` cookie (HttpOnly, Secure, SameSite=Strict,
 | `GET /api/public/site` | about text, whether suggestions and registration are open |
 | `GET /api/public/clubs` | clubs, oldest first |
 | `GET /api/public/clubs/:slug` | club |
-| `GET /api/public/clubs/:slug/next` | `state` (`upcoming`, `past`, `unscheduled`, `empty`), `next`, `current` |
+| `GET /api/public/clubs/:slug/next` | `state` (`upcoming`, `past`, `unscheduled`, `empty`), `next`, `current`; `next` has `earlier` and `later` (`{ date, id }` or null) |
+| `GET /api/public/clubs/:slug/swims/:date/:programme` | one scheduled swim: `swim` (with `earlier`, `later`), `when` (`past`, `now`, `next`, `later`), `otherYear`; `no-swim` if not on the schedule, or random, or over 400 days away |
 | `GET /api/public/clubs/:slug/archive` | collections, active first |
 | `GET /api/public/clubs/:slug/sets/:set` | a collection and its programmes |
 | `GET /api/public/clubs/:slug/suggestions` | suggested programmes, newest first |

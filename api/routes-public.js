@@ -2,12 +2,13 @@
 // is cached by CloudFront for a few seconds and is the same for every viewer: never put anything personal there.
 import { clientKey, limit, loadPublicClub } from './context.js';
 import { fail, json } from './http.js';
-import { compareSets, nextSwim } from './lib/schedule.js';
-import { localDateTime } from './lib/time.js';
+import { compareSets, neighbours, nextSwim } from './lib/schedule.js';
+import { addDays, isRealDate, localDateTime } from './lib/time.js';
 import { LIMITS, programmeFields, reviewFields, text } from './lib/validate.js';
 import { NO_SET } from './repo.js';
 
 const CACHE_SECONDS = 10;
+const BROWSE_DAYS = 400; // how far either side of today the arrows go
 const EVENTUAL = { consistent: false };
 
 export const publicProgramme = (p) => ({
@@ -41,16 +42,50 @@ export function publicRoutes(router, ctx) {
 
   router.get('/api/public/clubs/:slug', async (req) => reply({ club: publicClub(await loadPublicClub(ctx, req.params.slug)) }));
 
-  router.get('/api/public/clubs/:slug/next', async (req) => {
-    const club = await loadPublicClub(ctx, req.params.slug);
+  // What the next swim page needs: the club, its active programmes and schedule, and the time there.
+  async function schedule(slug) {
+    const club = await loadPublicClub(ctx, slug);
     const group = await repo.getGroup(club.id);
     const programmes = group?.activeSetId ? await repo.listProgrammes(club.id, group.activeSetId, EVENTUAL) : [];
-    const result = nextSwim(programmes, group?.schedule ?? { mode: 'day' }, localDateTime(ctx.now(), club.timeZone), `${club.id}|${group?.id}`);
-    const show = async (swim) => swim && {
-      date: swim.date, programme: publicProgramme(swim.programme), reviews: publicReviews(club, await repo.getReviews(club.id, swim.programme.id, EVENTUAL)),
-    };
-    const [next, current] = await Promise.all([show(result.next), show(result.current)]);
-    return reply({ club: publicClub(club), state: result.state, next, current });
+    const now = localDateTime(ctx.now(), club.timeZone);
+    const rules = group?.schedule ?? { mode: 'day' };
+    const result = nextSwim(programmes, rules, now, `${club.id}|${group?.id}`);
+    return { club, programmes, rules, now, result };
+  }
+  // A swim as shown: its programme and reviews, and where the arrows lead (null where there is nothing to step to).
+  async function showSwim({ club, programmes, rules, now }, swim, { steps = false } = {}) {
+    if (!swim) return swim;
+    const view = { date: swim.date, programme: publicProgramme(swim.programme), reviews: publicReviews(club, await repo.getReviews(club.id, swim.programme.id, EVENTUAL)) };
+    if (!steps) return view;
+    const around = swim.date ? neighbours(programmes, rules, swim.date, swim.programme.id) : null;
+    const [from, to] = [addDays(now.date, -BROWSE_DAYS), addDays(now.date, BROWSE_DAYS)];
+    const link = (s) => (s && s.date >= from && s.date <= to ? { date: s.date, id: s.programme.id } : null);
+    return { ...view, earlier: link(around?.earlier), later: link(around?.later) };
+  }
+
+  router.get('/api/public/clubs/:slug/next', async (req) => {
+    const s = await schedule(req.params.slug);
+    const [next, current] = await Promise.all([showSwim(s, s.result.next, { steps: true }), showSwim(s, s.result.current)]);
+    return reply({ club: publicClub(s.club), state: s.result.state, next, current });
+  });
+
+  // One swim of the schedule, reached with the arrows. The date and programme are in the path (not the query) so that
+  // each is cached separately.
+  router.get('/api/public/clubs/:slug/swims/:date/:programme', async (req) => {
+    const s = await schedule(req.params.slug);
+    const { date, programme: id } = req.params;
+    const inRange = isRealDate(date) && date >= addDays(s.now.date, -BROWSE_DAYS) && date <= addDays(s.now.date, BROWSE_DAYS);
+    const programme = inRange ? s.programmes.find((p) => p.id === id) : null;
+    if (!programme || !neighbours(s.programmes, s.rules, date, id)) fail(400, 'no-swim');
+    const isNext = s.result.next?.date === date && s.result.next.programme.id === id;
+    const started = date < s.now.date || (date === s.now.date && programme.start <= s.now.time);
+    const ended = date < s.now.date || (date === s.now.date && programme.end <= s.now.time);
+    let when = isNext ? 'next' : 'later';
+    if (started) when = ended ? 'past' : 'now';
+    return reply({
+      club: publicClub(s.club), when, otherYear: date.slice(0, 4) !== s.now.date.slice(0, 4),
+      swim: await showSwim(s, { date, programme }, { steps: true }),
+    });
   });
 
   // ---- reviews, just for fun: no account needed. Only programmes of the active collection can be reviewed.

@@ -11,12 +11,50 @@ function headingFor(id, [label, when]) {
     ...(when ? [el('span', {}, label), ' ', el('span', { class: 'when', 'data-testid': `${id}-when` }, when)] : [label]));
 }
 
-const section = (id, heading, swim) => el('section', { 'data-testid': id },
+const section = (id, heading, swim, steps) => el('section', { 'data-testid': id },
   headingFor(id, heading),
+  steps ?? null,
   programmeCard(swim.programme, { heading: 'h2', when: false }),
   reviewBlock(slug, swim));
 
+const nextPage = () => `/${slug}/next/`;
+
+// « and » to the swim before and after (not offered for a random schedule), and the way back from browsing.
+function arrows(swim, { back = false } = {}) {
+  if (!swim.earlier && !swim.later && !back) return null;
+  const arrow = (to, id, symbol, label) => (to
+    ? el('a', { class: 'button secondary step', href: `${nextPage()}?on=${to.date}&swim=${to.id}`, 'data-testid': id, 'aria-label': `${label}, ${formatDate(to.date)}`, title: label }, symbol)
+    : el('span', { class: 'step' }));
+  return el('nav', { class: 'swim-steps', 'aria-label': 'Other swims', 'data-testid': 'swim-steps' },
+    arrow(swim.earlier, 'earlier', '«', 'Earlier swim'),
+    back ? el('a', { href: nextPage(), 'data-testid': 'back-to-next' }, 'Back to next swim') : el('span'),
+    arrow(swim.later, 'later', '»', 'Later swim'));
+}
+
+// The swim asked for in the address (?on=<date>&swim=<programme>), if any.
+function wanted() {
+  const query = new URLSearchParams(location.search);
+  const [date, id] = [query.get('on') ?? '', query.get('swim') ?? ''];
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && /^[a-z0-9]{12}$/.test(id) ? { date, id } : null;
+}
+
+const LABELS = { past: 'Past swim:', now: 'On now:', next: 'Next swim:', later: 'Later swim:' };
+
+async function showOne({ date, id }) {
+  // A link to a swim that has since left the schedule leads to the next one.
+  const data = await loadClubPage(`/swims/${date}/${id}`, 'Swim', { handled: (res) => res.body?.error === 'no-swim' && (location.replace(nextPage()), true) });
+  if (!data) return;
+  const { when, swim, otherYear } = data;
+  const heading = [LABELS[when], `${swim.programme.start} on ${formatDate(swim.date, { year: otherYear })}`];
+  fill(section('swim', heading, swim, arrows(swim, { back: when !== 'next' })));
+}
+
 async function show() {
+  const one = wanted();
+  if (one) {
+    await showOne(one);
+    return;
+  }
   const data = await loadClubPage('/next', 'Next swim');
   if (!data) return;
   const { state, next, current } = data;
@@ -30,7 +68,7 @@ async function show() {
   fill(
     current ? section('current', [`On now, until ${current.programme.end}`], current) : null,
     state === 'past' ? message('No upcoming swim is scheduled. This was the latest one.') : null,
-    section('next', heading, next));
+    section('next', heading, next, arrows(next)));
 }
 
 await show();
