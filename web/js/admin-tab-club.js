@@ -1,7 +1,9 @@
 // The club's own details: name, tagline, description, time zone, logo, and deleting it.
-import { deleteJson, patchJson, putJson } from './api.js';
+import { deleteJson, getJson, patchJson, putJson } from './api.js';
 import { button, field, flash, form, input, markdownField, run, select } from './admin-shell.js';
 import { el } from './dom.js';
+import { explain } from './errors.js';
+import { buildExport, download } from './export.js';
 import { shrinkImage } from './image-shrink.js';
 import { message } from './layout.js';
 import { timeZones } from './timezones.js';
@@ -20,6 +22,20 @@ export async function clubTab(club) {
     logoStatus.replaceChildren();
     if (await run(putJson(`${club.base}/logo`, { data }))) { flash('Logo saved.'); await club.redraw(); }
   });
+  const exportStatus = el('div', { 'aria-live': 'polite' });
+  const exportButton = button('Download export', {
+    id: 'export', onClick: async () => {
+      exportStatus.replaceChildren(message('Preparing the file…'));
+      // The overview is read again, so that the file holds what is saved now.
+      const view = await getJson(club.base);
+      const built = view.ok ? await buildExport(view.body, club.base) : { ok: false, res: view };
+      if (!built.ok) return exportStatus.replaceChildren(message(explain(built.res), 'error', 'error'));
+      const { collections, drafts } = built.file;
+      download(`${c.slug}-programmes-${view.body.now.date}.json`, built.file);
+      const programmes = collections.reduce((n, x) => n + x.programmes.length, drafts.length);
+      return exportStatus.replaceChildren(message(`Downloaded ${collections.length} collections and ${programmes} programmes.`, 'success', 'exported'));
+    },
+  });
   return [
     form('club-form', [
       field('Club name', input('name', { required: true, maxlength: 80, value: c.name })),
@@ -32,6 +48,10 @@ export async function clubTab(club) {
       field('Choose a picture', file),
       c.logo ? button('Remove logo', { id: 'logo-remove', kind: 'secondary', onClick: async () => { if (await run(deleteJson(`${club.base}/logo`))) { flash('Logo removed.'); await club.redraw(); } } }) : null,
       logoStatus),
+    el('section', {}, el('h2', {}, 'Export'),
+      el('p', {}, 'One JSON file with all your collections, programmes, drafts and schedule settings. Reviews and the logo are not included, and a file cannot be imported back yet.'),
+      el('div', { class: 'actions' }, exportButton),
+      exportStatus),
     el('details', { class: 'set' }, el('summary', {}, 'Delete this club'), el('div', { class: 'set-body' },
       el('p', {}, 'This deletes the club, all its collections and programmes, and its logo. It cannot be undone.'),
       button('Delete club', {
