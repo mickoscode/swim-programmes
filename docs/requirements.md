@@ -41,6 +41,7 @@ On the next swim page, « and » step one swim at a time through the schedule (d
 ## Copying and sharing on the archive
 
 - Each collection and each programme has a copy button that puts it on the clipboard as plain text, exactly as typed: title, "by" author, distance and programme; a collection is its name and description followed by its programmes, separated by `---`.
+- The programme on the next swim page has the same copy button, and a share button that copies the link to that swim (`/<club>/next/?on=<date>&swim=<id>`). If the swim cannot be shown that way (a random schedule, or the schedule has changed) the link leads to the next swim.
 - Each collection has a share button that copies its link, `/<club>/archive/?collection=<id>`. That page lists the linked collection first and open, then the active one. An unknown id gives the usual page. A link stops working if the collection is deleted.
 
 ## Export

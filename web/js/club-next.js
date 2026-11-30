@@ -1,7 +1,9 @@
 import { loadClubPage, slug } from './club-page.js';
+import { copyButton } from './clipboard.js';
 import { el } from './dom.js';
 import { formatDate } from './format.js';
 import { fill, message } from './layout.js';
+import { programmeText } from './plain-text.js';
 import { programmeCard } from './programme-view.js';
 import { reviewBlock } from './reviews.js';
 
@@ -11,13 +13,21 @@ function headingFor(id, [label, when]) {
     ...(when ? [el('span', {}, label), ' ', el('span', { class: 'when', 'data-testid': `${id}-when` }, when)] : [label]));
 }
 
+const nextPage = () => `/${slug}/next/`;
+// The address of one swim. Where it cannot be shown later (a random schedule, or a swim since changed) it leads to the
+// next swim.
+const linkTo = ({ date, programme }) => `${location.origin}${nextPage()}${date ? `?on=${date}&swim=${programme.id}` : ''}`;
+
+const tools = (swim) => [
+  copyButton({ name: 'copy', label: `Copy ${swim.programme.title}`, testId: 'copy-programme', done: 'Programme copied', getText: () => programmeText(swim.programme) }),
+  copyButton({ name: 'share', label: `Copy a link to ${swim.programme.title}`, testId: 'share-programme', done: 'Link copied', getText: () => linkTo(swim) }),
+];
+
 const section = (id, heading, swim, steps) => el('section', { 'data-testid': id },
   headingFor(id, heading),
   steps ?? null,
-  programmeCard(swim.programme, { heading: 'h2', when: false }),
+  programmeCard(swim.programme, { heading: 'h2', when: false, tools: tools(swim) }),
   reviewBlock(slug, swim));
-
-const nextPage = () => `/${slug}/next/`;
 
 // « and » to the swim before and after (not offered for a random schedule), and the way back from browsing.
 function arrows(swim, { back = false } = {}) {

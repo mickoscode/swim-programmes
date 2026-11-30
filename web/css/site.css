@@ -93,6 +93,9 @@ button.icon-button { display: inline-flex; align-items: center; justify-content:
 .collection > .set > summary { padding-right: 7rem; min-height: 3.4rem; }
 .collection .count { white-space: nowrap; }
 .set-tools { position: absolute; top: .45rem; right: .4rem; display: flex; gap: .3rem; }
+.card-head { display: flex; align-items: flex-start; gap: .5rem; }
+.card-title { flex: 1; min-width: 0; }
+.card-tools { display: flex; gap: .3rem; margin-top: .5rem; }
 .card.copyable { position: relative; }
 .card.copyable > .icon-button { position: absolute; top: .5rem; right: .5rem; }
 .card.copyable [data-testid="programme-title"] { padding-right: 3rem; }
