@@ -1,6 +1,7 @@
 // Under a programme on the next swim page: thumbs up and down, "Tell us how you really feel", and what others said.
 import { managedClubId } from './account.js';
 import { deleteJson, getJson, postJson } from './api.js';
+import { inApp } from './app-mode.js';
 import { el } from './dom.js';
 import { explain } from './errors.js';
 import { formatDate } from './format.js';
@@ -37,7 +38,7 @@ function rememberVote({ date, programme }, vote) {
 // The club's admin (or the site admin) gets the comments with their ids, and a delete button on each. -> the admin
 // address of a programme's reviews and the list, or null.
 async function managed(slug, programmeId) {
-  const id = await managedClubId(slug);
+  const id = inApp ? null : await managedClubId(slug);
   if (!id) return null;
   const url = `/api/admin/clubs/${id}/reviews/${programmeId}`;
   const res = await getJson(url);
@@ -135,5 +136,6 @@ export function reviewBlock(slug, swim) {
   draw();
   refreshAdmin();
   return el('div', { class: 'reviews', 'data-testid': 'reviews' }, votes, status, comments,
-    el('details', { class: 'set' }, el('summary', { 'data-testid': 'review-open' }, 'Tell us how you really feel'), el('div', { class: 'set-body' }, form)));
+    // The installed app shows reviews and takes thumbs, but no written ones.
+    inApp ? '' : el('details', { class: 'set' }, el('summary', { 'data-testid': 'review-open' }, 'Tell us how you really feel'), el('div', { class: 'set-body' }, form)));
 }

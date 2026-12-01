@@ -18,6 +18,17 @@ export const publicProgramme = (p) => ({
 // The time zone is never sent to swimmers.
 export const publicClub = (c) => ({ slug: c.slug, name: c.name, tagline: c.tagline, description: c.description, logo: c.logo });
 
+// The web app manifest of a club: what a phone needs to install its pages as an app, opening on the next swim.
+export function appManifest(c) {
+  const { small, large } = c.icon ?? { small: '/img/app-192.png', large: '/img/app-512.png' };
+  // Each picture keeps its subject inside the middle circle, so it serves both as it is and cut to a shape.
+  const icons = [[small, '192x192'], [large, '512x512']].flatMap(([src, sizes]) => ['any', 'maskable'].map((purpose) => ({ src, sizes, type: 'image/png', purpose })));
+  return {
+    id: `/${c.slug}/`, name: c.name, short_name: c.name, start_url: `/${c.slug}/next/`, scope: `/${c.slug}/`,
+    display: 'standalone', background_color: '#ffffff', theme_color: '#0d0d0d', icons,
+  };
+}
+
 // Dates are the club's; the time zone itself is not sent.
 // Comment ids are for the club's admin only (routes-admin.js).
 export const publicReviews = (club, r, { ids = false } = {}) => ({
@@ -41,6 +52,12 @@ export function publicRoutes(router, ctx) {
   });
 
   router.get('/api/public/clubs/:slug', async (req) => reply({ club: publicClub(await loadPublicClub(ctx, req.params.slug)) }));
+
+  router.get('/api/public/clubs/:slug/manifest', async (req) => {
+    const res = reply(appManifest(await loadPublicClub(ctx, req.params.slug)));
+    res.headers['content-type'] = 'application/manifest+json; charset=utf-8';
+    return res;
+  });
 
   // What the next swim page needs: the club, its active programmes and schedule, and the time there.
   async function schedule(slug) {

@@ -123,6 +123,8 @@ sequenceDiagram
 
 A new name each time means the long cache on `/assets/*` can never show an old picture.
 
+Unless the club has chosen its own app icon, the browser then draws the 192 and 512 pixel icons from the same picture (`app-icon.js`) and sends them with `PUT /api/admin/clubs/ID/icon`. If that second step fails, the club simply has no icon of its own until one is made on the same tab.
+
 ## Export
 
 Done entirely in the browser: `export.js` reads the club overview and then each collection through the ordinary admin routes, assembles the file, and saves it. There is no export route and no import.

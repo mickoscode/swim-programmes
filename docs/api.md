@@ -13,6 +13,7 @@ The admin session is the `swim_admin` cookie (HttpOnly, Secure, SameSite=Strict,
 | `GET /api/public/site` | about text, whether suggestions and registration are open |
 | `GET /api/public/clubs` | clubs, oldest first |
 | `GET /api/public/clubs/:slug` | club |
+| `GET /api/public/clubs/:slug/manifest` | the club's web app manifest (`application/manifest+json`) |
 | `GET /api/public/clubs/:slug/next` | `state` (`upcoming`, `past`, `unscheduled`, `empty`), `next`, `current`; `next` has `earlier` and `later` (`{ date, id }` or null) |
 | `GET /api/public/clubs/:slug/swims/:date/:programme` | one scheduled swim: `swim` (with `earlier`, `later`), `when` (`past`, `now`, `next`, `later`), `otherYear`; `no-swim` if not on the schedule, or random, or over 400 days away |
 | `GET /api/public/clubs/:slug/archive` | collections, active first |
@@ -36,7 +37,8 @@ All under `/api/admin/`; `:club` must be yours (the site admin may use any, incl
 |---|---|
 | `GET clubs`, `POST clubs` | list mine; create `{ slug, name, timeZone }` |
 | `GET\|PATCH\|DELETE clubs/:club` | overview (club, group, collections, next swim); edit; delete `{ confirm: slug }` |
-| `PUT\|DELETE clubs/:club/logo` | `{ data: base64 }` |
+| `PUT\|DELETE clubs/:club/logo` | `{ data: base64 }`; an app icon made from the old logo is removed |
+| `PUT\|DELETE clubs/:club/icon` | `{ small, large, custom? }`: base64 PNGs of exactly 192 and 512 pixels square; `custom` keeps it when the logo changes |
 | `POST clubs/:club/sets` | `{ name, details? }` |
 | `GET\|PATCH\|DELETE clubs/:club/sets/:set` | `:set` may be `-` (no collection) for GET; delete takes `{ keepProgrammes }` |
 | `POST clubs/:club/sets/:set/programmes` | new programme |

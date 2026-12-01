@@ -65,6 +65,14 @@ flowchart TB
   classDef component fill:#85bbf0,stroke:#5d82a8,color:#000
 ```
 
+## Installed app
+
+A club's pages can be installed on a phone. There is no separate app code and no service worker.
+
+- `club-page.js` links each club page to the club's manifest, which the API builds (name, start page, scope `/<club>/`, icons).
+- `app-mode.js` sets `inApp` when the page runs full screen from its icon. `layout.js` then shows only Next and Archive with no account button or footer, and `reviews.js` leaves out the written-review form and admin controls. This is presentation only, not access control.
+- The icons are ordinary files under `/assets/`; `web/img/app-192.png` and `app-512.png` stand in for clubs without their own.
+
 ## Admin pages
 
 ```mermaid
@@ -76,7 +84,8 @@ flowchart TB
   sets["admin-tab-sets.js<br/>collections, programme editor"]:::component
   clone["admin-tab-clone.js<br/>browse, search, clone"]:::component
   sched["admin-tab-schedule.js<br/>active collection, mode, swim days"]:::component
-  clubtab["admin-tab-club.js<br/>details, logo, export, delete"]:::component
+  clubtab["admin-tab-club.js<br/>details, logo, app icon,<br/>export, delete"]:::component
+  icon["app-icon.js<br/>draws the app icons"]:::component
   export["export.js"]:::component
   shrink["image-shrink.js<br/>resize in the browser"]:::component
   shell["<b>admin-shell.js</b><br/>session, header, form helpers"]:::component
@@ -91,6 +100,8 @@ flowchart TB
   aclub --> clubtab
   clubtab --> export
   clubtab --> shrink
+  clubtab --> icon
+  icon --> shrink
   shell --> apijs
   export --> apijs
 

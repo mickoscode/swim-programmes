@@ -105,7 +105,7 @@ Counters live in the table and expire. Visitor addresses are only stored as a sh
 | Recovery | 15 per hour per address; 40 per account |
 | Password change or confirmation | 10 per 15 min |
 | Admin writes | 1000 per hour (site admin 5000) |
-| Create club / upload logo | 5 / 20 per hour |
+| Create club / upload logo / upload app icon | 5 / 20 / 40 per hour |
 | Clone collection / programme | 40 / 200 per hour, sharing one counter |
 | Search | 60 per 10 min |
 | Suggestions | 5 per hour per address; 30 per day per club |

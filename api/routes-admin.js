@@ -6,7 +6,7 @@ import { randomId } from './lib/passwords.js';
 import { ALL_WEEKDAYS, compareSets, nextSwim, reroll } from './lib/schedule.js';
 import { isAvailableSlug } from './lib/slug.js';
 import { localDateTime } from './lib/time.js';
-import { clubFields, LIMITS, logoImage, programmeFields, SCHEDULE_MODES, setFields, weekdayList } from './lib/validate.js';
+import { APP_ICONS, appIcon, clubFields, LIMITS, logoImage, programmeFields, SCHEDULE_MODES, setFields, weekdayList } from './lib/validate.js';
 import { DEMO_ID, NO_SET } from './repo.js';
 
 const SEARCH_RESULTS = 40;
@@ -18,7 +18,7 @@ export async function deleteClubAndFiles({ repo, assets }, club) {
 
 const clubView = (c) => ({
   id: c.id, slug: c.slug, owner: c.owner, name: c.name, tagline: c.tagline, description: c.description,
-  timeZone: c.timeZone, logo: c.logo, status: c.status, createdAt: c.createdAt, demo: c.id === DEMO_ID,
+  timeZone: c.timeZone, logo: c.logo, icon: c.icon ?? null, status: c.status, createdAt: c.createdAt, demo: c.id === DEMO_ID,
 });
 
 export function adminRoutes(router, ctx) {
@@ -35,6 +35,8 @@ export function adminRoutes(router, ctx) {
   // A real set, or "-" for programmes that belong to none.
   const checkSetId = async (clubId, setId) => (setId === NO_SET ? NO_SET : (await loadSet(clubId, setId)).id);
   const loadProgramme = async (clubId, setId, id) => (/^[a-z0-9]{12}$/.test(id) && (await repo.getProgramme(clubId, await checkSetId(clubId, setId), id))) || fail(400, 'no-programme');
+
+  const removeIcons = async (icon) => { if (icon) await Promise.all([icon.small, icon.large].map((path) => assets.delete(path.slice(1)))); };
 
   async function overview(c) {
     const [group, sets, programmes] = await Promise.all([repo.getGroup(c.id), repo.listSets(c.id), repo.listAllProgrammes(c.id)]);
@@ -90,14 +92,41 @@ export function adminRoutes(router, ctx) {
     // A new name each time, so no cache can show the old picture.
     const key = `assets/${c.id}/${randomId(12)}.${image.ext}`;
     await assets.put(key, image.bytes, image.type);
-    await repo.putClub({ ...c, logo: `/${key}` });
+    // An app icon made from the old logo goes with it; one chosen separately stays.
+    const icon = c.icon?.custom ? c.icon : null;
+    await repo.putClub({ ...c, logo: `/${key}`, icon });
     if (c.logo) await assets.delete(c.logo.slice(1));
+    if (!icon) await removeIcons(c.icon);
     return json(200, { logo: `/${key}` });
   }));
 
   router.delete('/api/admin/clubs/:club/logo', club(async (req, c) => {
-    await repo.putClub({ ...c, logo: null });
+    const icon = c.icon?.custom ? c.icon : null;
+    await repo.putClub({ ...c, logo: null, icon });
     if (c.logo) await assets.delete(c.logo.slice(1));
+    if (!icon) await removeIcons(c.icon);
+    return json(200, { ok: true });
+  }));
+
+  // The icon of the installed app, in both sizes. The browser draws them, from the logo or (custom) from a picture
+  // chosen for the purpose.
+  router.put('/api/admin/clubs/:club/icon', club(async (req, c, user) => {
+    const images = Object.entries(APP_ICONS).map(([name, rules]) => [name, appIcon(req.body?.[name], rules)]);
+    await limit(ctx, `icon#${user.name}`, 3600, 40);
+    const icon = { custom: req.body.custom === true };
+    for (const [name, image] of images) {
+      const key = `assets/${c.id}/${randomId(12)}.${image.ext}`;
+      await assets.put(key, image.bytes, image.type);
+      icon[name] = `/${key}`;
+    }
+    await repo.putClub({ ...c, icon });
+    await removeIcons(c.icon);
+    return json(200, { icon });
+  }));
+
+  router.delete('/api/admin/clubs/:club/icon', club(async (req, c) => {
+    await repo.putClub({ ...c, icon: null });
+    await removeIcons(c.icon);
     return json(200, { ok: true });
   }));
 

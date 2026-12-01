@@ -40,6 +40,7 @@ p, li, summary { overflow-wrap: anywhere; }
 .hero { text-align: center; }
 .site-logo { width: min(100%, 30rem); }
 .club-logo { max-width: min(100%, 16rem); max-height: 16rem; object-fit: contain; }
+.app-icon { display: block; border: 2px solid var(--line); border-radius: 50%; }
 .tagline { font-size: 1.2rem; font-weight: 600; }
 /* A club's logo with its name and tagline to the right, the pair centred. */
 .club-head { display: flex; align-items: center; justify-content: center; gap: clamp(.75rem, 3vw, 1.5rem); margin: .5rem 0 1rem; }

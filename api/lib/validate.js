@@ -85,6 +85,15 @@ const IMAGE_TYPES = [
   { ext: 'webp', type: 'image/webp', test: (b) => b.length > 16 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP' },
 ];
 export const MAX_LOGO_BYTES = 300 * 1024;
+export const APP_ICONS = { small: { size: 192, max: 80 * 1024 }, large: { size: 512, max: 360 * 1024 } };
+// An app icon as base64: a square PNG of exactly the size the app manifest announces -> { bytes, ext, type }.
+export function appIcon(base64, { size, max }) {
+  if (typeof base64 !== 'string' || base64.length > max * 1.4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) fail(400, 'invalid-image');
+  const bytes = Buffer.from(base64, 'base64');
+  const png = IMAGE_TYPES[0];
+  if (!png.test(bytes) || bytes.length > max || bytes.readUInt32BE(16) !== size || bytes.readUInt32BE(20) !== size) fail(400, 'invalid-image');
+  return { bytes, ext: png.ext, type: png.type };
+}
 // A logo as base64 -> { bytes, ext, type }. The type comes from the file's own first bytes, never from the sender.
 export function logoImage(base64) {
   if (typeof base64 !== 'string' || base64.length > MAX_LOGO_BYTES * 1.4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) fail(400, 'invalid-image');

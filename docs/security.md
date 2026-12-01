@@ -10,7 +10,7 @@
 ## Site
 
 - Private S3 buckets read only by CloudFront; TLS required.
-- Content-Security-Policy allows only the site's own files; HSTS, no framing, no sniffing.
+- Content-Security-Policy allows only the site's own files (the app manifest included); HSTS, no framing, no sniffing.
 - The API accepts only requests carrying a secret header that CloudFront adds, is throttled, and caps concurrent copies.
 - DynamoDB has point-in-time recovery and deletion protection.
 
