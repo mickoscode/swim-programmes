@@ -1,5 +1,6 @@
 // The header and footer every page shares. A club's pages carry the club's menu.
-import { publicAccountSlot } from './account.js';
+import { accountSlot, publicAccountSlot } from './account.js';
+import { inApp } from './app-mode.js';
 import { $, el } from './dom.js';
 import config from './site-config.js';
 
@@ -12,16 +13,22 @@ export function showHeader(brand, label, links, account) {
 
 export function renderHeader({ club } = {}) {
   const here = location.pathname;
-  const items = club
+  const app = Boolean(club) && inApp;
+  const clubItems = club
     ? [['Next', `/${club.slug}/next/`, 'next'], ['Archive', `/${club.slug}/archive/`, 'archive'], ['Suggest', `/${club.slug}/suggest/`, 'suggest'], ['Clubs', '/', 'clubs'], ['Help', '/help/', 'help']]
+    : null;
+  const items = club
+    ? clubItems.filter(([, , id]) => !app || id === 'next' || id === 'archive')
     : [['Home', '/', 'home'], ['Help', '/help/', 'help']];
   const brand = club
     ? el('a', { class: 'brand', href: `/${club.slug}/`, 'data-testid': 'brand' }, club.name)
     : el('a', { class: 'brand', href: '/', 'data-testid': 'brand' }, el('img', { src: '/img/mark.png', alt: '', width: 32, height: 32 }), config.siteName);
-  showHeader(brand, 'Main', items.map((i) => navLink(i, here)), publicAccountSlot(club?.slug));
+  showHeader(brand, 'Main', items.map((i) => navLink(i, here)), app ? accountSlot() : publicAccountSlot(club?.slug));
 }
 
-export function renderFooter() {
+// A club's pages have no footer in the installed app: it only leads to the rest of the site.
+export function renderFooter({ clubPage = false } = {}) {
+  if (clubPage && inApp) { $('#footer').hidden = true; return; }
   const here = location.pathname;
   $('#footer').replaceChildren(el('nav', { class: 'bar', 'aria-label': 'Footer' }, navLink(['Home', '/', 'footer-home'], here), navLink(['About', '/about/', 'footer-about'], here)));
 }

@@ -70,10 +70,10 @@ docs/                   requirements, API, setup, security, import, design
 | Load a text archive into a club | [`import.md`](../import.md) |
 | Check the live site | `node scripts/check-site.js <url>` |
 | See API errors | CloudWatch log group `/aws/lambda/<app>-api` |
-| Redraw the logo | `node scripts/make-logo.js .` |
+| Redraw the logo and default app icons | `node scripts/make-logo.js "$PWD"` |
 
 The scripts that touch live data need AWS credentials for the account.
 
 ## Known gaps
 
-No import of exported files; no history of past swims; no alarms or budget alert; multi-record changes are not transactional; a known username can be locked out for an hour by repeated wrong guesses from several addresses; the rude-word filter is basic; Safari clipboard behaviour is not covered by tests.
+No import of exported files; no history of past swims; no alarms or budget alert; multi-record changes are not transactional; a known username can be locked out for an hour by repeated wrong guesses from several addresses; the rude-word filter is basic; Safari clipboard behaviour is not covered by tests; the installed app has no offline copy and has not been tried on an iPhone.

@@ -113,8 +113,12 @@ const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" wid
 const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="128" height="128">
   <circle cx="160" cy="160" r="152" fill="#fff" stroke="${INK}" stroke-width="14"/>${pair(160, 238, 1.05, 66)}</svg>`;
 
+// The installed app's icons where a club has none: the mark on white, inside the middle circle that no icon shape cuts.
+const appIcon = (size) => mark.replace('viewBox="0 0 320 320" width="128" height="128">',
+  `viewBox="-35 -35 390 390" width="${size}" height="${size}"><rect x="-35" y="-35" width="390" height="390" fill="#fff"/>`);
+
 const browser = await chromium.launch();
-for (const [svg, file, width, height] of [[logo, 'logo.png', 1200, 800], [mark, 'mark.png', 128, 128]]) {
+for (const [svg, file, width, height] of [[logo, 'logo.png', 1200, 800], [mark, 'mark.png', 128, 128], [appIcon(192), 'app-192.png', 192, 192], [appIcon(512), 'app-512.png', 512, 512]]) {
   const page = await browser.newPage({ viewport: { width, height } });
   await page.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block}</style>${svg}`);
   await page.screenshot({ path: path.join(repo, 'web/img', file), omitBackground: true });

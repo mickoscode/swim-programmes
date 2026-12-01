@@ -35,6 +35,7 @@ erDiagram
     string description
     string timeZone
     string logo
+    map icon "custom, small, large"
     string status "active or hidden"
     number createdAt
   }
@@ -132,4 +133,4 @@ These are **not transactions**. An interrupted operation can leave part of its w
 
 ## Limits
 
-100 collections and 3000 programmes per club; 100 programmes per collection added one at a time or moved (100 for suggestions); 4000 characters of programme text; 50 newest comments per programme; logo 300 KB.
+100 collections and 3000 programmes per club; 100 programmes per collection added one at a time or moved (100 for suggestions); 4000 characters of programme text; 50 newest comments per programme; logo 300 KB; app icons 80 KB (192 px) and 360 KB (512 px).

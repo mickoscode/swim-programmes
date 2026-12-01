@@ -1,5 +1,6 @@
 // The club's own details: name, tagline, description, time zone, logo, and deleting it.
 import { deleteJson, getJson, patchJson, putJson } from './api.js';
+import { appIcons } from './app-icon.js';
 import { button, field, flash, form, input, markdownField, run, select } from './admin-shell.js';
 import { el } from './dom.js';
 import { explain } from './errors.js';
@@ -20,7 +21,29 @@ export async function clubTab(club) {
     let data;
     try { data = await shrinkImage(file.files[0]); } catch { return logoStatus.replaceChildren(message('That file could not be used. Choose a PNG, JPEG or WebP picture.', 'error')); }
     logoStatus.replaceChildren();
-    if (await run(putJson(`${club.base}/logo`, { data }))) { flash('Logo saved.'); await club.redraw(); }
+    if (!await run(putJson(`${club.base}/logo`, { data }))) return undefined;
+    // The app icon follows the logo unless one was chosen separately. If it cannot be drawn, the logo is still saved.
+    if (!c.icon?.custom) await saveIcons(file.files[0], false, logoStatus);
+    flash('Logo saved.');
+    return club.redraw();
+  });
+  const iconStatus = el('div', { 'aria-live': 'polite' });
+  // -> true when both icons were drawn and saved.
+  async function saveIcons(source, custom, status) {
+    let icons;
+    try { icons = await appIcons(source); } catch { status.replaceChildren(message('No app icon could be made from that picture. Choose a PNG, JPEG or WebP picture.', 'error', 'icon-error')); return false; }
+    return Boolean(await run(putJson(`${club.base}/icon`, { ...icons, custom })));
+  }
+  const iconFromLogo = async () => {
+    const res = await fetch(c.logo).catch(() => null);
+    if (!res?.ok) { iconStatus.replaceChildren(message('The logo could not be read. Try again.', 'error', 'icon-error')); return false; }
+    return saveIcons(await res.blob(), false, iconStatus);
+  };
+  const iconFile = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', 'data-testid': 'icon-file' });
+  iconFile.addEventListener('change', async () => {
+    if (!iconFile.files[0]) return;
+    iconStatus.replaceChildren(message('Uploading…'));
+    if (await saveIcons(iconFile.files[0], true, iconStatus)) { flash('App icon saved.'); await club.redraw(); }
   });
   const exportStatus = el('div', { 'aria-live': 'polite' });
   const exportButton = button('Download export', {
@@ -48,6 +71,20 @@ export async function clubTab(club) {
       field('Choose a picture', file),
       c.logo ? button('Remove logo', { id: 'logo-remove', kind: 'secondary', onClick: async () => { if (await run(deleteJson(`${club.base}/logo`))) { flash('Logo removed.'); await club.redraw(); } } }) : null,
       logoStatus),
+    el('section', {}, el('h2', {}, 'App icon'),
+      el('p', {}, 'Shown on the home screen of swimmers who install your club\u2019s page on their phone. It is made from your logo; a picture without small lettering is clearer.'),
+      c.icon ? el('img', { class: 'app-icon', src: c.icon.small, alt: 'Current app icon', width: 96, height: 96, 'data-testid': 'icon-current' }) : el('p', {}, 'No app icon yet: the site\u2019s own is used.'),
+      field('Choose a different picture', iconFile),
+      c.icon?.custom ? button('Use the logo instead', {
+        id: 'icon-remove', kind: 'secondary', onClick: async () => {
+          if (!await run(deleteJson(`${club.base}/icon`))) return;
+          if (c.logo) await iconFromLogo();
+          flash('App icon changed.');
+          await club.redraw();
+        },
+      }) : null,
+      !c.icon && c.logo ? button('Make it from the logo', { id: 'icon-from-logo', kind: 'secondary', onClick: async () => { if (await iconFromLogo()) { flash('App icon saved.'); await club.redraw(); } } }) : null,
+      iconStatus),
     el('section', {}, el('h2', {}, 'Export'),
       el('p', {}, 'One JSON file with all your collections, programmes, drafts and schedule settings. Reviews and the logo are not included, and a file cannot be imported back yet.'),
       el('div', { class: 'actions' }, exportButton),

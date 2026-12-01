@@ -22,13 +22,21 @@ A **collection** (of programmes) is called a `set` in the code, API addresses an
 
 Every page has a **Sign in** / **Sign out** button at the top right of the header. Sign in leads to `/admin/`; signing out on a public page stays on it. Signed in, public pages also show an **Admin** button beside it: on a club the person manages it opens that club's management page, elsewhere `/admin/`.
 
+## Installed app
+
+A phone can install a club's pages as an app (Chrome: **Install app**). It is named after the club, opens on the next swim and fills the screen. No app store is involved, and it needs a connection.
+
+- The icon is made in the admin's browser from the club's logo: square, on white, with the picture inside the middle circle. A different picture can be chosen on the **My club** tab; it then stays when the logo changes. Without an icon, the site's own is used.
+- Opened from its icon, the app is a swimmer's view: the menu has only Next and Archive; there is no footer, sign-in, admin control or written-review form. Written reviews can be read, and thumbs still work.
+- The website itself is unchanged.
+
 ## Data
 
 - **Programme**: id, group id, collection id (or none), start and end time (HH:mm, end after start), day (1–31, `*`, or 32–99 for extras), month (1–12 or `*`), year (yyyy or `*`), title (default "Programme <day>"), details (simple Markdown), author (optional, 100 characters), distance in metres (optional).
 - A programme belongs to **one collection or none**. Cloning makes an independent copy. Programmes in no collection are never shown to swimmers.
 - **Collection**: id, name (100 characters), details (optional), created and modified times, its programmes.
 - **Group**: each club has one group, "Main", which holds the active collection and the schedule. A collection is active because its group points at it, so a group can never have two. More groups can be added later without changing stored programmes.
-- **Club**: address (fixed after creation), name, tagline, description (Markdown with links), logo, time zone. The time zone is never shown to swimmers; all dates and times are in club time.
+- **Club**: address (fixed after creation), name, tagline, description (Markdown with links), logo, app icon, time zone. The time zone is never shown to swimmers; all dates and times are in club time.
 
 ## A new club
 
