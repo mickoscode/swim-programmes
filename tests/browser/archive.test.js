@@ -26,7 +26,7 @@ test('a link shows its collection first and open, then the active one', async ()
   await page.locator(tid('programme')).first().waitFor();
   assert.deepEqual(await names(page), ['Winter & friends', 'Demo collection', 'Suggestions']);
   assert.equal(await page.locator(`${tid('set')}[open]`).count(), 1);
-  await page.selectOption(tid('order'), 'name');
+  await page.click(tid('order-name'));
   assert.equal((await names(page))[0], 'Winter & friends');
   await t.fits(page, 'archive-linked');
 });
@@ -36,12 +36,12 @@ test('no id, a wrong id or the active id: the usual order', async () => {
   for (const query of ['', '?collection=nope', '?collection=aaaaaaaaaa', '?collection=%3Cimg%3E']) {
     await page.goto(t.url(`/sea-lions/archive/${query}`));
     await page.locator(tid('set')).first().waitFor();
-    assert.deepEqual(await names(page), ['Demo collection', 'Suggestions', 'Winter & friends'], query);
+    assert.deepEqual(await names(page), ['Demo collection', 'Winter & friends', 'Suggestions'], query);
     assert.equal(await page.locator(`${tid('set')}[open]`).count(), 0, query);
   }
   await page.goto(t.url(`/sea-lions/archive/?collection=${sets['Demo collection']}`));
   await page.locator(`${tid('set')}[open]`).waitFor();
-  assert.deepEqual(await names(page), ['Demo collection', 'Suggestions', 'Winter & friends']);
+  assert.deepEqual(await names(page), ['Demo collection', 'Winter & friends', 'Suggestions']);
   t.clean();
 });
 
