@@ -18,7 +18,7 @@ export function renderHeader({ club } = {}) {
     ? [['Next', `/${club.slug}/next/`, 'next'], ['Archive', `/${club.slug}/archive/`, 'archive'], ['Suggest', `/${club.slug}/suggest/`, 'suggest'], ['Clubs', '/', 'clubs'], ['Help', '/help/', 'help']]
     : null;
   const items = club
-    ? clubItems.filter(([, , id]) => !app || id === 'next' || id === 'archive')
+    ? clubItems.filter(([, , id]) => !app || id === 'next' || id === 'archive' || id === 'suggest')
     : [['Home', '/', 'home'], ['Help', '/help/', 'help']];
   const brand = club
     ? el('a', { class: 'brand', href: `/${club.slug}/`, 'data-testid': 'brand' }, club.name)

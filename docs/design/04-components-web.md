@@ -70,7 +70,7 @@ flowchart TB
 A club's pages can be installed on a phone. There is no separate app code and no service worker.
 
 - `club-page.js` links each club page to the club's manifest, which the API builds (name, start page, scope `/<club>/`, icons).
-- `app-mode.js` sets `inApp` when the page runs full screen from its icon. `layout.js` then shows only Next and Archive with no account button or footer, and `reviews.js` leaves out the written-review form and admin controls. This is presentation only, not access control.
+- `app-mode.js` sets `inApp` when the page runs full screen from its icon. `layout.js` then shows only Next, Archive and Suggest with no account button or footer, and `reviews.js` leaves out admin controls. This is presentation only, not access control.
 - The icons are ordinary files under `/assets/`; `web/img/app-192.png` and `app-512.png` stand in for clubs without their own.
 
 ## Admin pages

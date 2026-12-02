@@ -92,12 +92,13 @@ test('the installed app is a swimmer\'s view; the website is unchanged', async (
     const real = window.matchMedia.bind(window);
     window.matchMedia = (query) => (query === '(display-mode: standalone)' ? { matches: true } : real(query));
   });
-  for (const [path, ready] of [['next/', 'vote-up'], ['archive/', 'set'], ['', 'see-next']]) {
+  for (const [path, ready] of [['next/', 'vote-up'], ['archive/', 'set'], ['suggest/', 'suggest-form'], ['', 'see-next']]) {
     await coach.goto(t.url(`/sea-lions/${path}`));
     await coach.locator(tid(ready)).first().waitFor();
-    assert.deepEqual(await coach.locator('#header nav a').allTextContents(), ['Next', 'Archive']);
-    for (const id of ['signin', 'admin', 'logout', 'review-open', 'review-form', 'comment-delete']) assert.equal(await coach.locator(tid(id)).count(), 0, `${path} ${id}`);
+    assert.deepEqual(await coach.locator('#header nav a').allTextContents(), ['Next', 'Archive', 'Suggest']);
+    for (const id of ['signin', 'admin', 'logout', 'comment-delete']) assert.equal(await coach.locator(tid(id)).count(), 0, `${path} ${id}`);
     assert.equal(await coach.locator('#footer').isVisible(), false);
+    if (path === 'next/') assert.equal(await coach.locator(tid('review-open')).count(), 1, 'the review form stays');
     await t.fits(coach, `app-${path.replace('/', '') || 'club'}`);
   }
   t.clean();

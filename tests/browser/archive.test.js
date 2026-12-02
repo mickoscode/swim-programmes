@@ -26,8 +26,16 @@ test('a link shows its collection first and open, then the active one', async ()
   await page.locator(tid('programme')).first().waitFor();
   assert.deepEqual(await names(page), ['Winter & friends', 'Demo collection', 'Suggestions']);
   assert.equal(await page.locator(`${tid('set')}[open]`).count(), 1);
+  assert.deepEqual(await names(page), ['Winter & friends', 'Demo collection', 'Suggestions']);
   await page.click(tid('order-name'));
-  assert.equal((await names(page))[0], 'Winter & friends');
+  assert.deepEqual(await names(page), ['Winter & friends', 'Demo collection', 'Suggestions'], 'the linked and active collections stay first');
+  await page.goto(t.url('/sea-lions/archive/'));
+  await page.locator(tid('set')).first().waitFor();
+  assert.deepEqual(await names(page), ['Demo collection', 'Winter & friends', 'Suggestions']);
+  await page.click(tid('order-name'));
+  assert.deepEqual(await names(page), ['Demo collection', 'Suggestions', 'Winter & friends'], 'by name');
+  await page.click(tid('order-modified'));
+  assert.deepEqual(await names(page), ['Demo collection', 'Winter & friends', 'Suggestions'], 'back to last modified');
   await t.fits(page, 'archive-linked');
 });
 

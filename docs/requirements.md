@@ -27,7 +27,7 @@ Every page has a **Sign in** / **Sign out** button at the top right of the heade
 A phone can install a club's pages as an app (Chrome: **Install app**). It is named after the club, opens on the next swim and fills the screen. No app store is involved, and it needs a connection.
 
 - The icon is made in the admin's browser from the club's logo: square, on white, with the picture inside the middle circle. A different picture can be chosen on the **My club** tab; it then stays when the logo changes. Without an icon, the site's own is used.
-- Opened from its icon, the app is a swimmer's view: the menu has only Next and Archive; there is no footer, sign-in, admin control or written-review form. Written reviews can be read, and thumbs still work.
+- Opened from its icon, the app is a swimmer's view: the menu has only Next, Archive and Suggest; there is no footer, sign-in or admin control (so a written review cannot be deleted there). Reviews, thumbs and suggestions work as on the website.
 - The website itself is unchanged.
 
 ## Data
