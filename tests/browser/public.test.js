@@ -86,7 +86,9 @@ test('the archive lists the active set first, opens sets and sorts them', async 
   await t.fits(page, 'archive');
   await page.locator(tid('set-summary')).first().click();
   assert.equal(await page.locator(tid('programme')).first().isVisible(), false);
-  await page.selectOption(tid('order'), 'name');
+  assert.equal(await page.locator(tid('order-modified')).isChecked(), true, 'last modified is the default');
+  assert.equal(await page.locator(tid('order-created')).count(), 0, 'no date created');
+  await page.click(tid('order-name'));
 });
 
 test('a swimmer suggests a programme; hostile text stays text', async () => {

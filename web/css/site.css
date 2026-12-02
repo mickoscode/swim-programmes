@@ -103,6 +103,8 @@ button.icon-button { display: inline-flex; align-items: center; justify-content:
 .toast { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); background: var(--ink); color: var(--paper); border: 2px solid var(--paper); border-radius: .5rem; padding: .6rem 1rem; font-weight: 600; white-space: nowrap; }
 .by-hand { width: min(92vw, 30rem); border: 2px solid var(--ink); border-radius: .6rem; }
 .by-hand textarea { width: 100%; }
+.order { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; border: 0; padding: 0; margin: 0; }
+.order legend { float: left; padding: 0; margin-right: 1rem; }
 .sort { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 
 .field { display: block; margin: .75rem 0; }

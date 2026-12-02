@@ -11,7 +11,6 @@ import { collectionText, programmeText } from './plain-text.js';
 import { programmeCard } from './programme-view.js';
 
 const ORDERS = {
-  created: ['Date created', (a, b) => a.createdAt - b.createdAt || a.name.localeCompare(b.name)],
   modified: ['Last modified', (a, b) => b.modifiedAt - a.modifiedAt || a.name.localeCompare(b.name)],
   name: ['Name', (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })],
 };
@@ -67,10 +66,13 @@ if (data) {
   const pinned = [linked, data.sets.find((s) => s.active && s !== linked)].filter(Boolean).map((set) => ({ set, ...setBlock(set) }));
   const others = data.sets.filter((s) => !pinned.some((p) => p.set === s)).map((set) => ({ set, ...setBlock(set) }));
   const list = el('div', { 'data-testid': 'other-sets' });
-  const order = el('select', { 'data-testid': 'order' }, ...Object.entries(ORDERS).map(([value, [label]]) => el('option', { value }, label)));
-  const sort = () => list.replaceChildren(...[...others].sort((a, b) => ORDERS[order.value][1](a.set, b.set)).map((o) => o.node));
+  // One tap changes the order: the choices are radio buttons, the last modified first.
+  const order = el('fieldset', { class: 'order', 'data-testid': 'order' }, el('legend', {}, 'Sort by'),
+    ...Object.entries(ORDERS).map(([value, [label]], i) => el('label', {},
+      el('input', { type: 'radio', name: 'order', value, 'data-testid': `order-${value}`, ...(i === 0 ? { checked: true } : {}) }), ` ${label}`)));
+  const sort = () => list.replaceChildren(...[...others].sort((a, b) => ORDERS[order.elements.order.value][1](a.set, b.set)).map((o) => o.node));
   fill(el('h1', {}, 'Swim archive'), ...pinned.map((p) => p.node),
-    others.length ? el('div', { class: 'sort' }, el('h2', {}, 'Other collections'), el('label', {}, 'Sort by ', order)) : null,
+    others.length ? el('div', { class: 'sort' }, el('h2', {}, 'Other collections'), order) : null,
     list);
   order.addEventListener('change', sort);
   sort();
