@@ -70,7 +70,7 @@ if (data) {
   const order = el('fieldset', { class: 'order', 'data-testid': 'order' }, el('legend', {}, 'Sort by'),
     ...Object.entries(ORDERS).map(([value, [label]], i) => el('label', {},
       el('input', { type: 'radio', name: 'order', value, 'data-testid': `order-${value}`, ...(i === 0 ? { checked: true } : {}) }), ` ${label}`)));
-  const sort = () => list.replaceChildren(...[...others].sort((a, b) => ORDERS[order.elements.order.value][1](a.set, b.set)).map((o) => o.node));
+  const sort = () => list.replaceChildren(...[...others].sort((a, b) => ORDERS[order.querySelector('input:checked').value][1](a.set, b.set)).map((o) => o.node));
   fill(el('h1', {}, 'Swim archive'), ...pinned.map((p) => p.node),
     others.length ? el('div', { class: 'sort' }, el('h2', {}, 'Other collections'), order) : null,
     list);

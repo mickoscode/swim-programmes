@@ -136,6 +136,5 @@ export function reviewBlock(slug, swim) {
   draw();
   refreshAdmin();
   return el('div', { class: 'reviews', 'data-testid': 'reviews' }, votes, status, comments,
-    // The installed app shows reviews and takes thumbs, but no written ones.
-    inApp ? '' : el('details', { class: 'set' }, el('summary', { 'data-testid': 'review-open' }, 'Tell us how you really feel'), el('div', { class: 'set-body' }, form)));
+    el('details', { class: 'set' }, el('summary', { 'data-testid': 'review-open' }, 'Tell us how you really feel'), el('div', { class: 'set-body' }, form)));
 }
