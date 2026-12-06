@@ -15,9 +15,9 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "@aws-sdk/client-dynamodb": "^3.1175.0",
-    "@aws-sdk/client-s3": "^3.1175.0",
-    "@aws-sdk/lib-dynamodb": "^3.1175.0",
-    "playwright": "^1.65.1"
+    "@aws-sdk/client-dynamodb": "^3.1184.0",
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/lib-dynamodb": "^3.1184.0",
+    "playwright": "^1.65.2"
   }
 }
